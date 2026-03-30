@@ -101,16 +101,21 @@ typedef union YYSTYPE
 {
 
 /* Line 1676 of yacc.c  */
-#line 63 "syn.y"
+#line 110 "syn.y"
 
     int entier;
     float reel;
     char* str;
+    /*  gérer le type ETle nom temporaire pour les quadruplets */
+    struct {
+        char type[20];
+        char name[50];
+    } expr_val;
 
 
 
 /* Line 1676 of yacc.c  */
-#line 114 "syn.tab.h"
+#line 119 "syn.tab.h"
 } YYSTYPE;
 # define YYSTYPE_IS_TRIVIAL 1
 # define yystype YYSTYPE /* obsolescent; will be withdrawn */

@@ -204,7 +204,10 @@ char *getTypeEntite(char entite[])
 {
     tabIDF *n = chercherIDF(entite);
     if (!n)
-        return "";
+    {
+        printf("Erreur: entite non trouvee\n");
+        exit(1);
+    }
     return n->elm.type;
 }
 
