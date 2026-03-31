@@ -128,7 +128,7 @@ void declare_pending_vars(char *type)
 %token mc_IF mc_THEN mc_ELSE mc_ENDIF
 %token mc_LOOP mc_WHILE mc_ENDLOOP
 %token mc_FOR mc_IN mc_TO mc_ENDFOR
-%token mc_INPUT mc_OUT
+%token  mc_OUT
 
 %token AFF ADD SUB MUL DIV
 %token parou parfer acou acfer pvg dpt croou crofer vergule pt bar
@@ -156,7 +156,7 @@ void declare_pending_vars(char *type)
 
 S:
     mc_BEGPROJ IDF pvg
-    mc_SETUP dpt DECL
+    mc_SETUP dpt DECLS
     mc_RUN dpt acou INSTLIST acfer
     mc_ENDPROJ pvg
     {
@@ -166,7 +166,10 @@ S:
 ;
 
 /* DECLARATIONS */
-
+DECLS:
+      DECLS DECL
+    | DECL
+;
 DECL:
       mc_DEFINE IDF dpt TYPE pvg
       {
@@ -300,6 +303,9 @@ LVALUE:
 IF_START: 
     mc_IF parou EXPRESSION parfer 
     {
+        if (strcmp($3.type, "BOOL") != 0)
+            err_sem("Condition invalide", "IF");
+
         $<entier>$ = qc;
         quadr("BZ", $3.name, "", ""); 
     }
@@ -337,6 +343,9 @@ WHILE_STATEMENT:
     } 
     mc_WHILE parou EXPRESSION parfer 
     {
+        if (strcmp($5.type, "BOOL") != 0)
+        err_sem("Condition invalide", "WHILE");
+
         $<entier>$ = qc;
         quadr("BZ", $5.name, "", ""); /* Condition de sortie */
     } 
@@ -356,6 +365,16 @@ WHILE_STATEMENT:
 FOR_STATEMENT:
     mc_FOR IDF mc_IN EXPRESSION 
     {
+        if (!estDeclare($2))
+            err_sem("Variable non declaree", $2);
+
+        if (strcmp(getTypeEntite($2), "INTEGER") != 0)
+            err_sem("For doit etre entier", $2);
+
+        if (strcmp($4.type, "INTEGER") != 0)
+            err_sem("Initialisation for non entiere", $2);
+
+
         /* Initialisation du compteur */
         quadr("=", $4.name, "", $2);
         $<entier>$ = qc; /* Sauvegarde debut pour la boucle */
@@ -393,7 +412,7 @@ FOR_STATEMENT:
 /* INPUT / OUTPUT */
 
 INPUT_STATEMENT:
-    mc_INPUT parou LVALUE parfer pvg
+    mc_IN parou LVALUE parfer pvg
     {
         quadr("IN", "", "", $3.name);
     }
@@ -608,7 +627,7 @@ int main()
 int yyerror(char *msg)
 {
     
-    printf("Erreur syntaxique, ligne %d, colonne %d, %s\n", line, colo, "Structure");
+    fprintf(stderr, "Erreur syntaxique, ligne %d, colonne %d, %s\n", line, colo, msg);
     return 1;
 }
 

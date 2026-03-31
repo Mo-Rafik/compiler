@@ -6,6 +6,7 @@
 #include "TS1.h"
 
 extern YYSTYPE yylval;
+int token_col = 1;
 int line = 1, colo = 1;
 
 static void maj_pos(const char *txt)
@@ -40,38 +41,38 @@ saut        \n+
 outmsg      \"[^\"\n]*\"
 comment1    "%%"[^\n]*
 %%
-"BeginProject"      { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_BEGPROJ; }
-"Setup"             { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_SETUP; }
-"Run"               { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_RUN; }
-"EndProject"        { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDPROJ; }
+"BeginProject"      { token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_BEGPROJ; }
+"Setup"             {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_SETUP; }
+"Run"               {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_RUN; }
+"EndProject"        {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDPROJ; }
 
-"define"            { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_DEFINE; }
-"const"             { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_CONST; }
-"integer"           { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_INTEGER; }
-"float"             { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_FLOAT; }
+"define"            {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_DEFINE; }
+"const"             {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_CONST; }
+"integer"           {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_INTEGER; }
+"float"             {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_FLOAT; }
 
-"if"                { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_IF; }
-"then"              { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_THEN; }
-"else"              { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ELSE; }
-"endIf"             { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDIF; }
+"if"                {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_IF; }
+"then"              {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_THEN; }
+"else"              {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ELSE; }
+"endIf"             {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDIF; }
 
-"loop"              { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_LOOP; }
-"while"             { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_WHILE; }
-"endloop"           { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDLOOP; }
+"loop"              {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_LOOP; }
+"while"             {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_WHILE; }
+"endloop"           {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDLOOP; }
 
-"for"               { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_FOR; }
-"in"                { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_IN; }
-"to"                { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_TO; }
-"endfor"           { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDFOR; }
+"for"               {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_FOR; }
+"in"                {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_IN; }
+"to"                {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_TO; }
+"endfor"           {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDFOR; }
 
-"input"             { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_INPUT; }
-"out"            { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_OUT; }
 
-"AND"               { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return AND; }
-"OR"                { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return OR; }
-"NON"               { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return NON; }
+"out"            {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_OUT; }
 
-{outmsg}            { colo += yyleng; yylval.str = strdup(yytext); return OUTMSG; }
+"AND"               {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return AND; }
+"OR"                {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return OR; }
+"NON"               {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return NON; }
+
+{outmsg}            {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); return OUTMSG; }
 
 {entier_sgn}        {
                         colo += yyleng;
@@ -84,7 +85,7 @@ comment1    "%%"[^\n]*
                         tmp[j] = '\0';
                         int v = atoi(tmp);
                         if (v < -32768 || v > 32767) {
-                            printf("erreur lexicale ligne %d colonne %d : entier signe hors intervalle.\n", line, colo);
+                            printf("erreur lexicale, ligne %d, colonne %d, entier signe hors intervalle.\n", line, token_col);
                             exit(1);
                         }
                         yylval.entier = v;
@@ -96,7 +97,7 @@ comment1    "%%"[^\n]*
                         colo += yyleng;
                         int v = atoi(yytext);
                         if (v < -32768 || v > 32767) {
-                            printf("erreur lexicale ligne %d colonne %d : entier hors intervalle.\n", line, colo);
+                            printf("erreur lexicale, ligne %d, colonne %d, entier hors intervalle.\n", line, token_col);
                             exit(1);
                         }
                         yylval.entier = v;
@@ -128,7 +129,7 @@ comment1    "%%"[^\n]*
 {idf}               {
                         colo += yyleng;
                         if (yyleng > 14) {
-                            printf("erreur lexicale ligne %d colonne %d : identificateur trop long (%s).\n", line, colo, yytext);
+                            printf("erreur lexicale, ligne %d, colonne %d,  identificateur trop long (%s).\n", line, token_col, yytext);
                             exit(1);
                         }
                         yylval.str = strdup(yytext);
@@ -136,45 +137,45 @@ comment1    "%%"[^\n]*
                         return IDF;
                     }
 
-"<-"                { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return AFF; }
-"="                 { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return AFF; }
+"<-"                {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return AFF; }
+"="                 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return AFF; }
 
-"=="                { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return egal; }
-"!="                { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return noegal; }
-">="                { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return supegal; }
-"<="                { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return infegal; }
-">"                 { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return sup; }
-"<"                 { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return inf; }
+"=="                {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return egal; }
+"!="                {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return noegal; }
+">="                {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return supegal; }
+"<="                {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return infegal; }
+">"                 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return sup; }
+"<"                 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return inf; }
 
-"+"                 { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return ADD; }
-"-"                 { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return SUB; }
-"*"                 { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return MUL; }
-"/"                 { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return DIV; }
+"+"                 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return ADD; }
+"-"                 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return SUB; }
+"*"                 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return MUL; }
+"/"                 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return DIV; }
 
-"("                 { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return parou; }
-")"                 { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return parfer; }
-"{"                 { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return acou; }
-"}"                 { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return acfer; }
-";"                 { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return pvg; }
-":"                 { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return dpt; }
-"["                 { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return croou; }
-"]"                 { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return crofer; }
-","                 { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return vergule; }
-"."                 { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return pt; }
-"|"                 { colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return bar; }
+"("                 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return parou; }
+")"                 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return parfer; }
+"{"                 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return acou; }
+"}"                 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return acfer; }
+";"                 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return pvg; }
+":"                 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return dpt; }
+"["                 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return croou; }
+"]"                 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return crofer; }
+","                 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return vergule; }
+"."                 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return pt; }
+"|"                 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return bar; }
 
-"%%"[^\n]*          { colo += yyleng; }
+"%%"[^\n]*          {token_col = colo; colo += yyleng; }
 
-"//*"               { colo += yyleng; BEGIN(COMMENT); }
-<COMMENT>"*//"      { colo += yyleng; BEGIN(INITIAL); }
+"//*"               {token_col = colo; colo += yyleng; BEGIN(COMMENT); }
+<COMMENT>"*//"      {token_col = colo; colo += yyleng; BEGIN(INITIAL); }
 <COMMENT>\n         { line++; colo = 1; }
 <COMMENT>.          { colo++; }
 
-{space}             { colo += yyleng; }
+{space}             {token_col = colo; token_col = colo;colo += yyleng; }
 {saut}              { line += yyleng; colo = 1; }
 
 .                   {
-                        printf("%s erreur lexicale ligne %d colonne %d\n", yytext, line, colo);
+                        printf("%s erreur lexicale, ligne %d, colonne %d\n", yytext, line, colo);
                         exit(1);
                     }
 %%

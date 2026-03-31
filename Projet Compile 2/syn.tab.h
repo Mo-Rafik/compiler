@@ -64,33 +64,32 @@
      mc_IN = 280,
      mc_TO = 281,
      mc_ENDFOR = 282,
-     mc_INPUT = 283,
-     mc_OUT = 284,
-     AFF = 285,
-     ADD = 286,
-     SUB = 287,
-     MUL = 288,
-     DIV = 289,
-     parou = 290,
-     parfer = 291,
-     acou = 292,
-     acfer = 293,
-     pvg = 294,
-     dpt = 295,
-     croou = 296,
-     crofer = 297,
-     vergule = 298,
-     pt = 299,
-     bar = 300,
-     OR = 301,
-     AND = 302,
-     NON = 303,
-     sup = 304,
-     supegal = 305,
-     inf = 306,
-     infegal = 307,
-     egal = 308,
-     noegal = 309
+     mc_OUT = 283,
+     AFF = 284,
+     ADD = 285,
+     SUB = 286,
+     MUL = 287,
+     DIV = 288,
+     parou = 289,
+     parfer = 290,
+     acou = 291,
+     acfer = 292,
+     pvg = 293,
+     dpt = 294,
+     croou = 295,
+     crofer = 296,
+     vergule = 297,
+     pt = 298,
+     bar = 299,
+     OR = 300,
+     AND = 301,
+     NON = 302,
+     sup = 303,
+     supegal = 304,
+     inf = 305,
+     infegal = 306,
+     egal = 307,
+     noegal = 308
    };
 #endif
 
@@ -115,7 +114,7 @@ typedef union YYSTYPE
 
 
 /* Line 1676 of yacc.c  */
-#line 119 "syn.tab.h"
+#line 118 "syn.tab.h"
 } YYSTYPE;
 # define YYSTYPE_IS_TRIVIAL 1
 # define yystype YYSTYPE /* obsolescent; will be withdrawn */

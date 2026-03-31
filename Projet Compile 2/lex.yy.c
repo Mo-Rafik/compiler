@@ -282,28 +282,28 @@ static void yy_fatal_error YY_PROTO(( yyconst char msg[] ));
 	*yy_cp = '\0'; \
 	yy_c_buf_p = yy_cp;
 
-#define YY_NUM_RULES 62
-#define YY_END_OF_BUFFER 63
-static yyconst short int yy_accept[166] =
+#define YY_NUM_RULES 61
+#define YY_END_OF_BUFFER 62
+static yyconst short int yy_accept[163] =
     {   0,
-        0,    0,    0,    0,   63,   61,   59,   60,   61,   61,
-       61,   43,   44,   41,   39,   51,   40,   52,   42,   27,
-       48,   47,   38,   32,   37,   30,   30,   30,   30,   30,
-       30,   30,   30,   49,   50,   30,   30,   30,   30,   30,
-       30,   30,   30,   30,   45,   53,   46,   58,   57,   58,
-       59,   60,   34,    0,   25,   54,    0,    0,    0,    0,
-       27,   31,   36,   33,   35,   30,   30,    0,   30,   30,
-       30,   23,   30,   30,   30,   30,   30,   30,   30,   30,
-        9,   17,   30,   30,   30,   18,   30,    0,   54,    0,
-        0,   55,   29,   22,   30,   30,   30,   24,    3,   30,
+        0,    0,    0,    0,   62,   60,   58,   59,   60,   60,
+       60,   42,   43,   40,   38,   50,   39,   51,   41,   26,
+       47,   46,   37,   31,   36,   29,   29,   29,   29,   29,
+       29,   29,   29,   48,   49,   29,   29,   29,   29,   29,
+       29,   29,   29,   29,   44,   52,   45,   57,   56,   57,
+       58,   59,   33,    0,   24,   53,    0,    0,    0,    0,
+       26,   30,   35,   32,   34,   29,   29,    0,   29,   29,
+       29,   22,   29,   29,   29,   29,   29,   29,   29,   29,
+        9,   17,   29,   29,   29,   18,   29,    0,   53,    0,
+        0,   54,   28,   21,   29,   29,   29,   23,    3,   29,
 
-       30,   30,   30,   30,   30,   16,   30,   30,   30,   21,
-       30,   30,   56,    0,   26,    0,   30,   30,   30,   30,
-       30,   11,   30,   30,   30,   30,   30,   30,   13,   10,
-       30,    0,   30,   30,    2,    6,   30,   12,   30,   30,
-        8,   20,   30,   14,    0,   28,   30,   30,    5,   19,
-       30,   30,   30,   30,   15,    7,   30,   30,   30,   30,
-       30,    4,   30,    1,    0
+       29,   29,   29,   29,   29,   16,   29,   29,   20,   29,
+       29,   55,    0,   25,    0,   29,   29,   29,   29,   29,
+       11,   29,   29,   29,   29,   29,   13,   10,   29,    0,
+       29,   29,    2,    6,   29,   12,   29,   29,    8,   29,
+       14,    0,   27,   29,   29,    5,   19,   29,   29,   29,
+       29,   15,    7,   29,   29,   29,   29,   29,    4,   29,
+        1,    0
     } ;
 
 static yyconst int yy_ec[256] =
@@ -348,51 +348,51 @@ static yyconst int yy_meta[57] =
         3,    3,    3,    1,    1,    1
     } ;
 
-static yyconst short int yy_base[171] =
+static yyconst short int yy_base[168] =
     {   0,
-        0,    0,   54,   55,  319,  320,  316,  314,  296,  309,
-      307,   57,  320,  320,  320,  320,  320,  320,  298,   53,
-      320,  320,   53,  292,  291,   43,   37,  275,   28,   46,
-       48,   42,   45,  320,  320,   50,   47,   53,   55,   61,
-       56,   52,   70,   71,  320,  320,  320,  320,  320,  294,
-      306,  304,  320,  300,  320,    0,  107,  112,  295,  288,
-       79,  320,  320,  320,  320,  268,   94,    0,   86,   54,
-       95,  267,   87,   73,   90,   91,   97,   99,  103,  100,
-      266,  104,  106,  105,  107,  265,  108,  284,    0,  155,
-      158,  320,  282,  262,  261,  130,  133,  260,  259,  129,
+        0,    0,   54,   55,  313,  314,  310,  308,  290,  303,
+      301,   57,  314,  314,  314,  314,  314,  314,  292,   53,
+      314,  314,   53,  286,  285,   43,   37,  269,   28,   46,
+       48,   42,   45,  314,  314,   50,   47,   53,   55,   61,
+       56,   52,   70,   71,  314,  314,  314,  314,  314,  288,
+      300,  298,  314,  294,  314,    0,  107,  112,  289,  282,
+       79,  314,  314,  314,  314,  262,   94,    0,   86,   54,
+       95,  261,   87,   73,   90,   91,   97,   99,  103,  100,
+      260,  104,  105,  106,  107,  259,  108,  278,    0,  156,
+      159,  314,  276,  256,  255,  110,  134,  254,  253,  113,
 
-      119,  135,  109,  148,  141,  258,  144,  145,  147,  257,
-      151,  154,  320,  198,  320,  275,  152,  155,  157,  159,
-      168,  255,  171,  173,  174,  177,  178,  150,  254,  251,
-      180,  214,  192,  189,  245,  238,  196,  237,  190,  191,
-      236,  235,  198,  234,  238,  320,  197,  199,  233,  232,
-      209,  210,  213,  214,  230,  228,  217,  219,  216,  215,
-      227,  131,  223,  110,  320,  274,  278,  280,  284,   59
+      121,  131,  141,  143,  146,  252,  150,  119,  251,  144,
+      142,  314,  189,  314,  269,  149,  151,  159,  161,  162,
+      249,  164,  166,  167,  168,  170,  248,  247,  171,  213,
+      188,  174,  246,  245,  185,  244,  190,  191,  243,  192,
+      240,  231,  314,  193,  197,  234,  226,  195,  201,  202,
+      209,  225,  224,  210,  216,  217,  211,  220,  223,  212,
+      109,  314,  263,  267,  269,  273,   59
     } ;
 
-static yyconst short int yy_def[171] =
+static yyconst short int yy_def[168] =
     {   0,
-      165,    1,  166,  166,  165,  165,  165,  165,  165,  167,
+      162,    1,  163,  163,  162,  162,  162,  162,  162,  164,
+      162,  162,  162,  162,  162,  162,  162,  162,  162,  162,
+      162,  162,  162,  162,  162,  165,  165,  165,  165,  165,
+      165,  165,  165,  162,  162,  165,  165,  165,  165,  165,
+      165,  165,  165,  165,  162,  162,  162,  162,  162,  162,
+      162,  162,  162,  164,  162,  166,  162,  162,  162,  162,
+      162,  162,  162,  162,  162,  165,  165,  167,  165,  165,
       165,  165,  165,  165,  165,  165,  165,  165,  165,  165,
-      165,  165,  165,  165,  165,  168,  168,  168,  168,  168,
-      168,  168,  168,  165,  165,  168,  168,  168,  168,  168,
-      168,  168,  168,  168,  165,  165,  165,  165,  165,  165,
-      165,  165,  165,  167,  165,  169,  165,  165,  165,  165,
-      165,  165,  165,  165,  165,  168,  168,  170,  168,  168,
-      168,  168,  168,  168,  168,  168,  168,  168,  168,  168,
-      168,  168,  168,  168,  168,  168,  168,  165,  169,  165,
-      165,  165,  165,  168,  170,  168,  168,  168,  168,  168,
+      165,  165,  165,  165,  165,  165,  165,  162,  166,  162,
+      162,  162,  162,  165,  167,  165,  165,  165,  165,  165,
 
-      168,  168,  168,  168,  168,  168,  168,  168,  168,  168,
-      168,  168,  165,  165,  165,  165,  168,  168,  168,  168,
-      168,  168,  168,  168,  168,  168,  168,  168,  168,  168,
-      168,  165,  168,  168,  168,  168,  168,  168,  168,  168,
-      168,  168,  168,  168,  165,  165,  168,  168,  168,  168,
-      168,  168,  168,  168,  168,  168,  168,  168,  168,  168,
-      168,  168,  168,  168,    0,  165,  165,  165,  165,  165
+      165,  165,  165,  165,  165,  165,  165,  165,  165,  165,
+      165,  162,  162,  162,  162,  165,  165,  165,  165,  165,
+      165,  165,  165,  165,  165,  165,  165,  165,  165,  162,
+      165,  165,  165,  165,  165,  165,  165,  165,  165,  165,
+      165,  162,  162,  165,  165,  165,  165,  165,  165,  165,
+      165,  165,  165,  165,  165,  165,  165,  165,  165,  165,
+      165,    0,  162,  162,  162,  162,  162
     } ;
 
-static yyconst short int yy_nxt[377] =
+static yyconst short int yy_nxt[371] =
     {   0,
         6,    7,    8,    6,    9,   10,   11,   12,   13,   14,
        15,   16,   17,   18,   19,   20,   21,   22,   23,   24,
@@ -409,35 +409,34 @@ static yyconst short int yy_nxt[377] =
        57,   85,   87,   90,   90,   90,   86,   58,   94,   58,
        68,   68,   98,  100,   68,   68,   96,   91,   68,   68,
       102,   68,   99,   68,   68,  101,  104,   68,   68,   68,
-       68,   68,   68,   68,   68,  111,  103,  122,  106,  105,
-      112,  107,  109,   68,  108,  110,   90,   90,   90,  114,
-      114,  114,  118,   68,   68,   68,  115,   68,  120,   68,
-       91,  116,  117,   91,  123,   68,  126,  121,   68,   68,
-      119,   68,   68,  128,   68,   68,   68,  124,   68,   68,
-      143,   68,  125,   68,  129,  127,  130,  133,  131,  114,
+       68,   68,   68,   68,   68,  110,  103,   68,  106,  105,
+      111,  108,  116,   68,  107,   68,  109,   90,   90,   90,
+      113,  113,  113,  117,  118,   68,  127,  114,   68,  122,
+      119,   91,  115,  120,   91,   68,   68,   68,   68,  121,
+       68,  125,  123,   68,   68,   68,  129,  124,  126,  128,
+      113,  113,  113,   68,  131,   68,   68,  114,   68,  132,
 
-      114,  114,   68,  134,  135,   68,  115,   68,   68,  136,
-      138,   68,   68,  137,   68,  145,  145,  145,  144,  139,
-      140,  147,  146,   68,   68,   68,   68,  141,  142,  132,
-       68,   68,   68,   68,  149,  148,  152,  151,  150,  145,
-      145,  145,  154,   68,   68,  153,  146,   68,   68,   68,
-       68,   68,  158,   68,  161,  160,  155,   68,  156,  157,
-      159,   68,   68,  163,   68,  162,   68,   68,   68,   68,
-       68,   68,   68,  164,   48,   48,   48,   48,   54,   68,
-       54,   54,   66,   66,   89,   68,   89,   89,   68,   68,
-      132,   68,   68,   68,   68,   68,   68,   93,  113,   68,
+       68,   68,   68,  136,   68,   68,  133,  135,   68,  141,
+      140,  134,  137,  138,  142,  142,  142,  144,  139,   68,
+      145,  143,   68,  146,   68,   68,   68,   68,  130,   68,
+      149,   68,  142,  142,  142,   68,   68,  148,  147,  143,
+      151,  150,  152,   68,   68,   68,   68,  155,  154,  153,
+       68,   68,  157,  156,   68,  158,  160,   68,   68,   68,
+       68,  159,  161,   48,   48,   48,   48,   54,   68,   54,
+       54,   66,   66,   89,   68,   89,   89,   68,   68,   68,
+       68,   68,   68,   68,  130,   68,   68,   68,   68,   68,
+       68,   93,  112,   68,   68,   68,   68,   93,   92,   55,
 
-       68,   68,   68,   93,   92,   55,   52,   51,   88,   68,
-       65,   64,   59,   56,   55,   53,   52,   51,  165,    5,
-      165,  165,  165,  165,  165,  165,  165,  165,  165,  165,
-      165,  165,  165,  165,  165,  165,  165,  165,  165,  165,
-      165,  165,  165,  165,  165,  165,  165,  165,  165,  165,
-      165,  165,  165,  165,  165,  165,  165,  165,  165,  165,
-      165,  165,  165,  165,  165,  165,  165,  165,  165,  165,
-      165,  165,  165,  165,  165,  165
+       52,   51,   88,   68,   65,   64,   59,   56,   55,   53,
+       52,   51,  162,    5,  162,  162,  162,  162,  162,  162,
+      162,  162,  162,  162,  162,  162,  162,  162,  162,  162,
+      162,  162,  162,  162,  162,  162,  162,  162,  162,  162,
+      162,  162,  162,  162,  162,  162,  162,  162,  162,  162,
+      162,  162,  162,  162,  162,  162,  162,  162,  162,  162,
+      162,  162,  162,  162,  162,  162,  162,  162,  162,  162
     } ;
 
-static yyconst short int yy_chk[377] =
+static yyconst short int yy_chk[371] =
     {   0,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
@@ -445,7 +444,7 @@ static yyconst short int yy_chk[377] =
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    3,    4,   12,   12,
-       12,  170,   29,    3,    4,   23,   20,   12,   20,   12,
+       12,  167,   29,    3,    4,   23,   20,   12,   20,   12,
        26,   27,   23,   29,   30,   27,   32,   26,   31,   33,
        30,   37,   31,   33,   36,   37,   42,   38,   70,   39,
        41,   70,   61,   32,   61,   40,   36,   38,   38,   39,
@@ -453,33 +452,32 @@ static yyconst short int yy_chk[377] =
        40,   39,   41,   42,   43,   44,   40,   74,   57,   57,
        57,   43,   44,   58,   58,   58,   43,   57,   67,   57,
        69,   73,   71,   74,   75,   76,   69,   58,   67,   71,
-       76,   77,   73,   78,   80,   75,   78,   79,   82,   84,
-       83,   85,   87,  103,  164,   85,   77,  103,   80,   79,
-       87,   82,   83,  101,   82,   84,   90,   90,   90,   91,
-       91,   91,   97,  100,   96,  162,   91,   97,  101,  102,
-       90,   91,   96,   91,  104,  105,  105,  102,  107,  108,
-      100,  109,  104,  108,  128,  111,  117,  104,  112,  118,
-      128,  119,  104,  120,  109,  107,  111,  117,  112,  114,
+       76,   77,   73,   78,   80,   75,   78,   79,   82,   83,
+       84,   85,   87,  161,   96,   85,   77,  100,   80,   79,
+       87,   83,   96,  108,   82,  101,   84,   90,   90,   90,
+       91,   91,   91,   97,  100,  102,  108,   91,   97,  104,
+      101,   90,   91,  102,   91,  103,  111,  104,  110,  103,
+      105,  105,  104,  116,  107,  117,  111,  104,  107,  110,
+      113,  113,  113,  118,  116,  119,  120,  113,  122,  117,
 
-      114,  114,  121,  118,  119,  123,  114,  124,  125,  120,
-      123,  126,  127,  121,  131,  132,  132,  132,  131,  124,
-      125,  133,  132,  134,  139,  140,  133,  126,  127,  132,
-      137,  147,  143,  148,  137,  134,  143,  140,  139,  145,
-      145,  145,  148,  151,  152,  147,  145,  153,  154,  160,
-      159,  157,  154,  158,  159,  158,  151,  163,  152,  153,
-      157,  161,  156,  161,  155,  160,  150,  149,  144,  142,
-      141,  138,  136,  163,  166,  166,  166,  166,  167,  135,
-      167,  167,  168,  168,  169,  130,  169,  169,  129,  122,
-      116,  110,  106,   99,   98,   95,   94,   93,   88,   86,
+      123,  124,  125,  122,  126,  129,  118,  120,  132,  129,
+      126,  119,  123,  124,  130,  130,  130,  131,  125,  135,
+      132,  130,  131,  135,  137,  138,  140,  144,  130,  148,
+      140,  145,  142,  142,  142,  149,  150,  138,  137,  142,
+      145,  144,  148,  151,  154,  157,  160,  151,  150,  149,
+      155,  156,  155,  154,  158,  156,  158,  159,  153,  152,
+      147,  157,  160,  163,  163,  163,  163,  164,  146,  164,
+      164,  165,  165,  166,  141,  166,  166,  139,  136,  134,
+      133,  128,  127,  121,  115,  109,  106,   99,   98,   95,
+       94,   93,   88,   86,   81,   72,   66,   60,   59,   54,
 
-       81,   72,   66,   60,   59,   54,   52,   51,   50,   28,
-       25,   24,   19,   11,   10,    9,    8,    7,    5,  165,
-      165,  165,  165,  165,  165,  165,  165,  165,  165,  165,
-      165,  165,  165,  165,  165,  165,  165,  165,  165,  165,
-      165,  165,  165,  165,  165,  165,  165,  165,  165,  165,
-      165,  165,  165,  165,  165,  165,  165,  165,  165,  165,
-      165,  165,  165,  165,  165,  165,  165,  165,  165,  165,
-      165,  165,  165,  165,  165,  165
+       52,   51,   50,   28,   25,   24,   19,   11,   10,    9,
+        8,    7,    5,  162,  162,  162,  162,  162,  162,  162,
+      162,  162,  162,  162,  162,  162,  162,  162,  162,  162,
+      162,  162,  162,  162,  162,  162,  162,  162,  162,  162,
+      162,  162,  162,  162,  162,  162,  162,  162,  162,  162,
+      162,  162,  162,  162,  162,  162,  162,  162,  162,  162,
+      162,  162,  162,  162,  162,  162,  162,  162,  162,  162
     } ;
 
 static yy_state_type yy_last_accepting_state;
@@ -503,6 +501,7 @@ char *yytext;
 #include "TS1.h"
 
 extern YYSTYPE yylval;
+int token_col = 1;
 int line = 1, colo = 1;
 
 static void maj_pos(const char *txt)
@@ -523,7 +522,7 @@ static void maj_pos(const char *txt)
 }
 #define COMMENT 1
 
-#line 527 "lex.yy.c"
+#line 526 "lex.yy.c"
 
 /* Macros after this point can all be overridden by user definitions in
  * section 1.
@@ -674,9 +673,9 @@ YY_DECL
 	register char *yy_cp, *yy_bp;
 	register int yy_act;
 
-#line 42 "lex.l"
+#line 43 "lex.l"
 
-#line 680 "lex.yy.c"
+#line 679 "lex.yy.c"
 
 	if ( yy_init )
 		{
@@ -727,13 +726,13 @@ yy_match:
 			while ( yy_chk[yy_base[yy_current_state] + yy_c] != yy_current_state )
 				{
 				yy_current_state = (int) yy_def[yy_current_state];
-				if ( yy_current_state >= 166 )
+				if ( yy_current_state >= 163 )
 					yy_c = yy_meta[(unsigned int) yy_c];
 				}
 			yy_current_state = yy_nxt[yy_base[yy_current_state] + (unsigned int) yy_c];
 			++yy_cp;
 			}
-		while ( yy_base[yy_current_state] != 320 );
+		while ( yy_base[yy_current_state] != 314 );
 
 yy_find_action:
 		yy_act = yy_accept[yy_current_state];
@@ -761,132 +760,127 @@ do_action:	/* This label is used only to access EOF actions. */
 
 case 1:
 YY_RULE_SETUP
-#line 43 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_BEGPROJ; }
+#line 44 "lex.l"
+{ token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_BEGPROJ; }
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 44 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_SETUP; }
+#line 45 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_SETUP; }
 	YY_BREAK
 case 3:
 YY_RULE_SETUP
-#line 45 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_RUN; }
+#line 46 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_RUN; }
 	YY_BREAK
 case 4:
 YY_RULE_SETUP
-#line 46 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDPROJ; }
+#line 47 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDPROJ; }
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 48 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_DEFINE; }
+#line 49 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_DEFINE; }
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 49 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_CONST; }
+#line 50 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_CONST; }
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 50 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_INTEGER; }
+#line 51 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_INTEGER; }
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 51 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_FLOAT; }
+#line 52 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_FLOAT; }
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 53 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_IF; }
+#line 54 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_IF; }
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 54 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_THEN; }
+#line 55 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_THEN; }
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 55 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ELSE; }
+#line 56 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ELSE; }
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 56 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDIF; }
+#line 57 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDIF; }
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 58 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_LOOP; }
+#line 59 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_LOOP; }
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 59 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_WHILE; }
+#line 60 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_WHILE; }
 	YY_BREAK
 case 15:
 YY_RULE_SETUP
-#line 60 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDLOOP; }
+#line 61 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDLOOP; }
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 62 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_FOR; }
+#line 63 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_FOR; }
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 63 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_IN; }
+#line 64 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_IN; }
 	YY_BREAK
 case 18:
 YY_RULE_SETUP
-#line 64 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_TO; }
+#line 65 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_TO; }
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 65 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDFOR; }
+#line 66 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDFOR; }
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 67 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_INPUT; }
+#line 69 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_OUT; }
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 68 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_OUT; }
+#line 71 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return AND; }
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 70 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return AND; }
+#line 72 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return OR; }
 	YY_BREAK
 case 23:
 YY_RULE_SETUP
-#line 71 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return OR; }
+#line 73 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return NON; }
 	YY_BREAK
 case 24:
 YY_RULE_SETUP
-#line 72 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return NON; }
+#line 75 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); return OUTMSG; }
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 74 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); return OUTMSG; }
-	YY_BREAK
-case 26:
-YY_RULE_SETUP
-#line 76 "lex.l"
+#line 77 "lex.l"
 {
                         colo += yyleng;
                         char tmp[64];
@@ -898,7 +892,7 @@ YY_RULE_SETUP
                         tmp[j] = '\0';
                         int v = atoi(tmp);
                         if (v < -32768 || v > 32767) {
-                            printf("erreur lexicale ligne %d colonne %d : entier signe hors intervalle.\n", line, colo);
+                            printf("erreur lexicale, ligne %d, colonne %d, entier signe hors intervalle.\n", line, token_col);
                             exit(1);
                         }
                         yylval.entier = v;
@@ -906,14 +900,14 @@ YY_RULE_SETUP
                         return ENTIER_SGN;
                     }
 	YY_BREAK
-case 27:
+case 26:
 YY_RULE_SETUP
-#line 95 "lex.l"
+#line 96 "lex.l"
 {
                         colo += yyleng;
                         int v = atoi(yytext);
                         if (v < -32768 || v > 32767) {
-                            printf("erreur lexicale ligne %d colonne %d : entier hors intervalle.\n", line, colo);
+                            printf("erreur lexicale, ligne %d, colonne %d, entier hors intervalle.\n", line, token_col);
                             exit(1);
                         }
                         yylval.entier = v;
@@ -921,9 +915,9 @@ YY_RULE_SETUP
                         return ENTIER;
                     }
 	YY_BREAK
-case 28:
+case 27:
 YY_RULE_SETUP
-#line 107 "lex.l"
+#line 108 "lex.l"
 {
                         colo += yyleng;
                         char tmp[64];
@@ -938,9 +932,9 @@ YY_RULE_SETUP
                         return REEL_SGN;
                     }
 	YY_BREAK
-case 29:
+case 28:
 YY_RULE_SETUP
-#line 121 "lex.l"
+#line 122 "lex.l"
 {
                         colo += yyleng;
                         yylval.reel = atof(yytext);
@@ -948,13 +942,13 @@ YY_RULE_SETUP
                         return REEL;
                     }
 	YY_BREAK
-case 30:
+case 29:
 YY_RULE_SETUP
-#line 128 "lex.l"
+#line 129 "lex.l"
 {
                         colo += yyleng;
                         if (yyleng > 14) {
-                            printf("erreur lexicale ligne %d colonne %d : identificateur trop long (%s).\n", line, colo, yytext);
+                            printf("erreur lexicale, ligne %d, colonne %d,  identificateur trop long (%s).\n", line, token_col, yytext);
                             exit(1);
                         }
                         yylval.str = strdup(yytext);
@@ -962,170 +956,170 @@ YY_RULE_SETUP
                         return IDF;
                     }
 	YY_BREAK
+case 30:
+YY_RULE_SETUP
+#line 140 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return AFF; }
+	YY_BREAK
 case 31:
 YY_RULE_SETUP
-#line 139 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return AFF; }
+#line 141 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return AFF; }
 	YY_BREAK
 case 32:
 YY_RULE_SETUP
-#line 140 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return AFF; }
+#line 143 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return egal; }
 	YY_BREAK
 case 33:
 YY_RULE_SETUP
-#line 142 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return egal; }
+#line 144 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return noegal; }
 	YY_BREAK
 case 34:
 YY_RULE_SETUP
-#line 143 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return noegal; }
+#line 145 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return supegal; }
 	YY_BREAK
 case 35:
 YY_RULE_SETUP
-#line 144 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return supegal; }
+#line 146 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return infegal; }
 	YY_BREAK
 case 36:
 YY_RULE_SETUP
-#line 145 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return infegal; }
+#line 147 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return sup; }
 	YY_BREAK
 case 37:
 YY_RULE_SETUP
-#line 146 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return sup; }
+#line 148 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return inf; }
 	YY_BREAK
 case 38:
 YY_RULE_SETUP
-#line 147 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return inf; }
+#line 150 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return ADD; }
 	YY_BREAK
 case 39:
 YY_RULE_SETUP
-#line 149 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return ADD; }
+#line 151 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return SUB; }
 	YY_BREAK
 case 40:
 YY_RULE_SETUP
-#line 150 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return SUB; }
+#line 152 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return MUL; }
 	YY_BREAK
 case 41:
 YY_RULE_SETUP
-#line 151 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return MUL; }
+#line 153 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return DIV; }
 	YY_BREAK
 case 42:
 YY_RULE_SETUP
-#line 152 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return DIV; }
+#line 155 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return parou; }
 	YY_BREAK
 case 43:
 YY_RULE_SETUP
-#line 154 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return parou; }
+#line 156 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return parfer; }
 	YY_BREAK
 case 44:
 YY_RULE_SETUP
-#line 155 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return parfer; }
+#line 157 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return acou; }
 	YY_BREAK
 case 45:
 YY_RULE_SETUP
-#line 156 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return acou; }
+#line 158 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return acfer; }
 	YY_BREAK
 case 46:
 YY_RULE_SETUP
-#line 157 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return acfer; }
+#line 159 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return pvg; }
 	YY_BREAK
 case 47:
 YY_RULE_SETUP
-#line 158 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return pvg; }
+#line 160 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return dpt; }
 	YY_BREAK
 case 48:
 YY_RULE_SETUP
-#line 159 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return dpt; }
+#line 161 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return croou; }
 	YY_BREAK
 case 49:
 YY_RULE_SETUP
-#line 160 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return croou; }
+#line 162 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return crofer; }
 	YY_BREAK
 case 50:
 YY_RULE_SETUP
-#line 161 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return crofer; }
+#line 163 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return vergule; }
 	YY_BREAK
 case 51:
 YY_RULE_SETUP
-#line 162 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return vergule; }
+#line 164 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return pt; }
 	YY_BREAK
 case 52:
 YY_RULE_SETUP
-#line 163 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return pt; }
+#line 165 "lex.l"
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return bar; }
 	YY_BREAK
 case 53:
 YY_RULE_SETUP
-#line 164 "lex.l"
-{ colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return bar; }
+#line 167 "lex.l"
+{token_col = colo; colo += yyleng; }
 	YY_BREAK
 case 54:
 YY_RULE_SETUP
-#line 166 "lex.l"
-{ colo += yyleng; }
+#line 169 "lex.l"
+{token_col = colo; colo += yyleng; BEGIN(COMMENT); }
 	YY_BREAK
 case 55:
 YY_RULE_SETUP
-#line 168 "lex.l"
-{ colo += yyleng; BEGIN(COMMENT); }
+#line 170 "lex.l"
+{token_col = colo; colo += yyleng; BEGIN(INITIAL); }
 	YY_BREAK
 case 56:
 YY_RULE_SETUP
-#line 169 "lex.l"
-{ colo += yyleng; BEGIN(INITIAL); }
+#line 171 "lex.l"
+{ line++; colo = 1; }
 	YY_BREAK
 case 57:
 YY_RULE_SETUP
-#line 170 "lex.l"
-{ line++; colo = 1; }
+#line 172 "lex.l"
+{ colo++; }
 	YY_BREAK
 case 58:
 YY_RULE_SETUP
-#line 171 "lex.l"
-{ colo++; }
+#line 174 "lex.l"
+{token_col = colo; token_col = colo;colo += yyleng; }
 	YY_BREAK
 case 59:
 YY_RULE_SETUP
-#line 173 "lex.l"
-{ colo += yyleng; }
+#line 175 "lex.l"
+{ line += yyleng; colo = 1; }
 	YY_BREAK
 case 60:
 YY_RULE_SETUP
-#line 174 "lex.l"
-{ line += yyleng; colo = 1; }
-	YY_BREAK
-case 61:
-YY_RULE_SETUP
-#line 176 "lex.l"
+#line 177 "lex.l"
 {
-                        printf("%s erreur lexicale ligne %d colonne %d\n", yytext, line, colo);
+                        printf("%s erreur lexicale, ligne %d, colonne %d\n", yytext, line, colo);
                         exit(1);
                     }
 	YY_BREAK
-case 62:
+case 61:
 YY_RULE_SETUP
-#line 180 "lex.l"
+#line 181 "lex.l"
 ECHO;
 	YY_BREAK
-#line 1129 "lex.yy.c"
+#line 1123 "lex.yy.c"
 case YY_STATE_EOF(INITIAL):
 case YY_STATE_EOF(COMMENT):
 	yyterminate();
@@ -1418,7 +1412,7 @@ static yy_state_type yy_get_previous_state()
 		while ( yy_chk[yy_base[yy_current_state] + yy_c] != yy_current_state )
 			{
 			yy_current_state = (int) yy_def[yy_current_state];
-			if ( yy_current_state >= 166 )
+			if ( yy_current_state >= 163 )
 				yy_c = yy_meta[(unsigned int) yy_c];
 			}
 		yy_current_state = yy_nxt[yy_base[yy_current_state] + (unsigned int) yy_c];
@@ -1453,11 +1447,11 @@ yy_state_type yy_current_state;
 	while ( yy_chk[yy_base[yy_current_state] + yy_c] != yy_current_state )
 		{
 		yy_current_state = (int) yy_def[yy_current_state];
-		if ( yy_current_state >= 166 )
+		if ( yy_current_state >= 163 )
 			yy_c = yy_meta[(unsigned int) yy_c];
 		}
 	yy_current_state = yy_nxt[yy_base[yy_current_state] + (unsigned int) yy_c];
-	yy_is_jam = (yy_current_state == 165);
+	yy_is_jam = (yy_current_state == 162);
 
 	return yy_is_jam ? 0 : yy_current_state;
 	}
@@ -2012,5 +2006,5 @@ int main()
 	return 0;
 	}
 #endif
-#line 180 "lex.l"
+#line 181 "lex.l"
 
