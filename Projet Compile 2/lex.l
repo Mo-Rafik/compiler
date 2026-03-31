@@ -9,22 +9,7 @@ extern YYSTYPE yylval;
 int token_col = 1;
 int line = 1, colo = 1;
 
-static void maj_pos(const char *txt)
-{
-    int i;
-    for ( i = 0; txt[i] != '\0'; i++)
-    {
-        if (txt[i] == '\n')
-        {
-            line++;
-            colo = 1;
-        }
-        else
-        {
-            colo++;
-        }
-    }
-}
+
 %}
 
 %x COMMENT
@@ -74,7 +59,8 @@ comment1    "%%"[^\n]*
 
 {outmsg}            {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); return OUTMSG; }
 
-{entier_sgn}        {
+{entier_sgn}        {   
+                        token_col = colo;
                         colo += yyleng;
                         char tmp[64];
                         int j = 0;
@@ -94,6 +80,7 @@ comment1    "%%"[^\n]*
                     }
 
 {entier}            {
+                        token_col = colo;
                         colo += yyleng;
                         int v = atoi(yytext);
                         if (v < -32768 || v > 32767) {
@@ -106,6 +93,7 @@ comment1    "%%"[^\n]*
                     }
 
 {reel_sgn}          {
+                        token_col = colo;
                         colo += yyleng;
                         char tmp[64];
                         int j = 0;
@@ -120,6 +108,7 @@ comment1    "%%"[^\n]*
                     }
 
 {reel}              {
+                        token_col = colo;
                         colo += yyleng;
                         yylval.reel = atof(yytext);
                         rechercher(yytext,"CONST","FLOAT",yylval.reel,0,"GLOBAL");
@@ -127,6 +116,7 @@ comment1    "%%"[^\n]*
                     }
 
 {idf}               {
+                        token_col = colo;
                         colo += yyleng;
                         if (yyleng > 14) {
                             printf("erreur lexicale, ligne %d, colonne %d,  identificateur trop long (%s).\n", line, token_col, yytext);
@@ -171,11 +161,11 @@ comment1    "%%"[^\n]*
 <COMMENT>\n         { line++; colo = 1; }
 <COMMENT>.          { colo++; }
 
-{space}             {token_col = colo; token_col = colo;colo += yyleng; }
+{space}             {colo += yyleng; }
 {saut}              { line += yyleng; colo = 1; }
 
 .                   {
-                        printf("%s erreur lexicale, ligne %d, colonne %d\n", yytext, line, colo);
+                        printf("%s erreur lexicale, ligne %d, colonne %d\n", yytext, line, token_col, yytext);
                         exit(1);
                     }
 %%

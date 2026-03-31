@@ -1,0 +1,41 @@
+BeginProject MonProjet;
+
+Setup:
+    %% Erreur Sémantique : Double déclaration
+    define var_test : integer;
+    define var_test : float;
+
+    %% Erreur Lexicale : Identificateur trop long (> 14 car)
+    define identificateurTropLong : integer;
+
+    %% Erreur de Syntaxe : Manque le point-virgule
+    define a : integer $= 10$
+
+    %% Erreur Sémantique : Taille de tableau négative
+    define monTab : [integer; (-5)];
+
+    const Pi : float = 3.14;
+
+Run:
+{
+    %% Erreur Sémantique : Modification d'une constante
+    Pi <- 4.0;
+
+    %% Erreur Sémantique : Variable non déclarée
+    x <- 5;
+
+    %% Erreur Sémantique : Incompatibilité de type (Assigner float à int)
+    var_test <- 5.5;
+
+    %% Erreur de Syntaxe : Condition mal formée (manque parenthese)
+    if var_test > 10 then:
+    {
+        out("Erreur");
+    } endIf;
+
+    //* Erreur Lexicale : 
+       Utilisation d'un caractère invalide comme @ ou # 
+    *//
+    var_test <- 10 @ 2;
+}
+EndProject;

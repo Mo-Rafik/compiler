@@ -504,25 +504,10 @@ extern YYSTYPE yylval;
 int token_col = 1;
 int line = 1, colo = 1;
 
-static void maj_pos(const char *txt)
-{
-    int i;
-    for ( i = 0; txt[i] != '\0'; i++)
-    {
-        if (txt[i] == '\n')
-        {
-            line++;
-            colo = 1;
-        }
-        else
-        {
-            colo++;
-        }
-    }
-}
+
 #define COMMENT 1
 
-#line 526 "lex.yy.c"
+#line 511 "lex.yy.c"
 
 /* Macros after this point can all be overridden by user definitions in
  * section 1.
@@ -673,9 +658,9 @@ YY_DECL
 	register char *yy_cp, *yy_bp;
 	register int yy_act;
 
-#line 43 "lex.l"
+#line 28 "lex.l"
 
-#line 679 "lex.yy.c"
+#line 664 "lex.yy.c"
 
 	if ( yy_init )
 		{
@@ -760,128 +745,129 @@ do_action:	/* This label is used only to access EOF actions. */
 
 case 1:
 YY_RULE_SETUP
-#line 44 "lex.l"
+#line 29 "lex.l"
 { token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_BEGPROJ; }
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 45 "lex.l"
+#line 30 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_SETUP; }
 	YY_BREAK
 case 3:
 YY_RULE_SETUP
-#line 46 "lex.l"
+#line 31 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_RUN; }
 	YY_BREAK
 case 4:
 YY_RULE_SETUP
-#line 47 "lex.l"
+#line 32 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDPROJ; }
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 49 "lex.l"
+#line 34 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_DEFINE; }
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 50 "lex.l"
+#line 35 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_CONST; }
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 51 "lex.l"
+#line 36 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_INTEGER; }
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 52 "lex.l"
+#line 37 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_FLOAT; }
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 54 "lex.l"
+#line 39 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_IF; }
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 55 "lex.l"
+#line 40 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_THEN; }
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 56 "lex.l"
+#line 41 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ELSE; }
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 57 "lex.l"
+#line 42 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDIF; }
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 59 "lex.l"
+#line 44 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_LOOP; }
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 60 "lex.l"
+#line 45 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_WHILE; }
 	YY_BREAK
 case 15:
 YY_RULE_SETUP
-#line 61 "lex.l"
+#line 46 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDLOOP; }
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 63 "lex.l"
+#line 48 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_FOR; }
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 64 "lex.l"
+#line 49 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_IN; }
 	YY_BREAK
 case 18:
 YY_RULE_SETUP
-#line 65 "lex.l"
+#line 50 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_TO; }
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 66 "lex.l"
+#line 51 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDFOR; }
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 69 "lex.l"
+#line 54 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_OUT; }
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 71 "lex.l"
+#line 56 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return AND; }
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 72 "lex.l"
+#line 57 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return OR; }
 	YY_BREAK
 case 23:
 YY_RULE_SETUP
-#line 73 "lex.l"
+#line 58 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return NON; }
 	YY_BREAK
 case 24:
 YY_RULE_SETUP
-#line 75 "lex.l"
+#line 60 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); return OUTMSG; }
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 77 "lex.l"
-{
+#line 62 "lex.l"
+{   
+                        token_col = colo;
                         colo += yyleng;
                         char tmp[64];
                         int j = 0;
@@ -902,8 +888,9 @@ YY_RULE_SETUP
 	YY_BREAK
 case 26:
 YY_RULE_SETUP
-#line 96 "lex.l"
+#line 82 "lex.l"
 {
+                        token_col = colo;
                         colo += yyleng;
                         int v = atoi(yytext);
                         if (v < -32768 || v > 32767) {
@@ -917,8 +904,9 @@ YY_RULE_SETUP
 	YY_BREAK
 case 27:
 YY_RULE_SETUP
-#line 108 "lex.l"
+#line 95 "lex.l"
 {
+                        token_col = colo;
                         colo += yyleng;
                         char tmp[64];
                         int j = 0;
@@ -934,8 +922,9 @@ YY_RULE_SETUP
 	YY_BREAK
 case 28:
 YY_RULE_SETUP
-#line 122 "lex.l"
+#line 110 "lex.l"
 {
+                        token_col = colo;
                         colo += yyleng;
                         yylval.reel = atof(yytext);
                         rechercher(yytext,"CONST","FLOAT",yylval.reel,0,"GLOBAL");
@@ -944,8 +933,9 @@ YY_RULE_SETUP
 	YY_BREAK
 case 29:
 YY_RULE_SETUP
-#line 129 "lex.l"
+#line 118 "lex.l"
 {
+                        token_col = colo;
                         colo += yyleng;
                         if (yyleng > 14) {
                             printf("erreur lexicale, ligne %d, colonne %d,  identificateur trop long (%s).\n", line, token_col, yytext);
@@ -958,168 +948,168 @@ YY_RULE_SETUP
 	YY_BREAK
 case 30:
 YY_RULE_SETUP
-#line 140 "lex.l"
+#line 130 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return AFF; }
 	YY_BREAK
 case 31:
 YY_RULE_SETUP
-#line 141 "lex.l"
+#line 131 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return AFF; }
 	YY_BREAK
 case 32:
 YY_RULE_SETUP
-#line 143 "lex.l"
+#line 133 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return egal; }
 	YY_BREAK
 case 33:
 YY_RULE_SETUP
-#line 144 "lex.l"
+#line 134 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return noegal; }
 	YY_BREAK
 case 34:
 YY_RULE_SETUP
-#line 145 "lex.l"
+#line 135 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return supegal; }
 	YY_BREAK
 case 35:
 YY_RULE_SETUP
-#line 146 "lex.l"
+#line 136 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return infegal; }
 	YY_BREAK
 case 36:
 YY_RULE_SETUP
-#line 147 "lex.l"
+#line 137 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return sup; }
 	YY_BREAK
 case 37:
 YY_RULE_SETUP
-#line 148 "lex.l"
+#line 138 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return inf; }
 	YY_BREAK
 case 38:
 YY_RULE_SETUP
-#line 150 "lex.l"
+#line 140 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return ADD; }
 	YY_BREAK
 case 39:
 YY_RULE_SETUP
-#line 151 "lex.l"
+#line 141 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return SUB; }
 	YY_BREAK
 case 40:
 YY_RULE_SETUP
-#line 152 "lex.l"
+#line 142 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return MUL; }
 	YY_BREAK
 case 41:
 YY_RULE_SETUP
-#line 153 "lex.l"
+#line 143 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return DIV; }
 	YY_BREAK
 case 42:
 YY_RULE_SETUP
-#line 155 "lex.l"
+#line 145 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return parou; }
 	YY_BREAK
 case 43:
 YY_RULE_SETUP
-#line 156 "lex.l"
+#line 146 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return parfer; }
 	YY_BREAK
 case 44:
 YY_RULE_SETUP
-#line 157 "lex.l"
+#line 147 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return acou; }
 	YY_BREAK
 case 45:
 YY_RULE_SETUP
-#line 158 "lex.l"
+#line 148 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return acfer; }
 	YY_BREAK
 case 46:
 YY_RULE_SETUP
-#line 159 "lex.l"
+#line 149 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return pvg; }
 	YY_BREAK
 case 47:
 YY_RULE_SETUP
-#line 160 "lex.l"
+#line 150 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return dpt; }
 	YY_BREAK
 case 48:
 YY_RULE_SETUP
-#line 161 "lex.l"
+#line 151 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return croou; }
 	YY_BREAK
 case 49:
 YY_RULE_SETUP
-#line 162 "lex.l"
+#line 152 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return crofer; }
 	YY_BREAK
 case 50:
 YY_RULE_SETUP
-#line 163 "lex.l"
+#line 153 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return vergule; }
 	YY_BREAK
 case 51:
 YY_RULE_SETUP
-#line 164 "lex.l"
+#line 154 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return pt; }
 	YY_BREAK
 case 52:
 YY_RULE_SETUP
-#line 165 "lex.l"
+#line 155 "lex.l"
 {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Separateur"," ",0,2," "); return bar; }
 	YY_BREAK
 case 53:
 YY_RULE_SETUP
-#line 167 "lex.l"
+#line 157 "lex.l"
 {token_col = colo; colo += yyleng; }
 	YY_BREAK
 case 54:
 YY_RULE_SETUP
-#line 169 "lex.l"
+#line 159 "lex.l"
 {token_col = colo; colo += yyleng; BEGIN(COMMENT); }
 	YY_BREAK
 case 55:
 YY_RULE_SETUP
-#line 170 "lex.l"
+#line 160 "lex.l"
 {token_col = colo; colo += yyleng; BEGIN(INITIAL); }
 	YY_BREAK
 case 56:
 YY_RULE_SETUP
-#line 171 "lex.l"
+#line 161 "lex.l"
 { line++; colo = 1; }
 	YY_BREAK
 case 57:
 YY_RULE_SETUP
-#line 172 "lex.l"
+#line 162 "lex.l"
 { colo++; }
 	YY_BREAK
 case 58:
 YY_RULE_SETUP
-#line 174 "lex.l"
-{token_col = colo; token_col = colo;colo += yyleng; }
+#line 164 "lex.l"
+{colo += yyleng; }
 	YY_BREAK
 case 59:
 YY_RULE_SETUP
-#line 175 "lex.l"
+#line 165 "lex.l"
 { line += yyleng; colo = 1; }
 	YY_BREAK
 case 60:
 YY_RULE_SETUP
-#line 177 "lex.l"
+#line 167 "lex.l"
 {
-                        printf("%s erreur lexicale, ligne %d, colonne %d\n", yytext, line, colo);
+                        printf("%s erreur lexicale, ligne %d, colonne %d\n", yytext, line, token_col, yytext);
                         exit(1);
                     }
 	YY_BREAK
 case 61:
 YY_RULE_SETUP
-#line 181 "lex.l"
+#line 171 "lex.l"
 ECHO;
 	YY_BREAK
-#line 1123 "lex.yy.c"
+#line 1113 "lex.yy.c"
 case YY_STATE_EOF(INITIAL):
 case YY_STATE_EOF(COMMENT):
 	yyterminate();
@@ -2006,5 +1996,5 @@ int main()
 	return 0;
 	}
 #endif
-#line 181 "lex.l"
+#line 171 "lex.l"
 
