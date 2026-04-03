@@ -45,10 +45,10 @@
      ENTIER_SGN = 261,
      REEL = 262,
      REEL_SGN = 263,
-     mc_BEGPROJ = 264,
+     mc_BEGPROJECT = 264,
      mc_SETUP = 265,
      mc_RUN = 266,
-     mc_ENDPROJ = 267,
+     mc_ENDPROJECT = 267,
      mc_DEFINE = 268,
      mc_CONST = 269,
      mc_INTEGER = 270,
@@ -100,7 +100,7 @@ typedef union YYSTYPE
 {
 
 /* Line 1676 of yacc.c  */
-#line 110 "syn.y"
+#line 109 "syn.y"
 
     int entier;
     float reel;

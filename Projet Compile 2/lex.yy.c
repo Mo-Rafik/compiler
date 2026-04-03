@@ -746,7 +746,7 @@ do_action:	/* This label is used only to access EOF actions. */
 case 1:
 YY_RULE_SETUP
 #line 29 "lex.l"
-{ token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_BEGPROJ; }
+{ token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_BEGPROJECT; }
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
@@ -761,7 +761,7 @@ YY_RULE_SETUP
 case 4:
 YY_RULE_SETUP
 #line 32 "lex.l"
-{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDPROJ; }
+{token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDPROJECT; }
 	YY_BREAK
 case 5:
 YY_RULE_SETUP

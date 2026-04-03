@@ -6,10 +6,10 @@ Setup:
     define var_test : float;
 
     %% Erreur Lexicale : Identificateur trop long (> 14 car)
-    define identificateurTropLong : integer;
+    define identificat : integer;
 
     %% Erreur de Syntaxe : Manque le point-virgule
-    define a : integer $= 10$
+    define a : integer <- 10;
 
     %% Erreur Sémantique : Taille de tableau négative
     define monTab : [integer; (-5)];

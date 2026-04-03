@@ -1,0 +1,41 @@
+BeginProject MonTestComplet;
+
+Setup:
+    define i : integer;
+    define a | b : integer;
+    define res : float;
+    const Limite : integer = 10;
+    define MonTableau : [ integer ; 10 ];
+
+Run:%% test de run
+{
+    //* Test Affectation et Arithmétique *//
+    a = 5;
+    b = 2;
+    res = 1.5;
+    
+    //* Test Structure IF / ELSE *//
+    if (a > b) then : 
+    {
+        a = a + 1;
+    } 
+    else 
+    {
+        a = a - 1;
+    } endIf;
+
+    
+    i = 0;
+    loop while (i < Limite) 
+    {
+        MonTableau[i] = i * 2;
+        i = i + 1;
+    } endloop;
+
+    //* Test Boucle FOR et Sortie *//
+    for i in 0 to 4 
+    {
+        out ("Valeur : ", MonTableau[i]);
+    } endfor;
+}
+EndProject;

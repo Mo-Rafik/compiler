@@ -26,10 +26,10 @@ saut        \n+
 outmsg      \"[^\"\n]*\"
 comment1    "%%"[^\n]*
 %%
-"BeginProject"      { token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_BEGPROJ; }
+"BeginProject"      { token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_BEGPROJECT; }
 "Setup"             {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_SETUP; }
 "Run"               {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_RUN; }
-"EndProject"        {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDPROJ; }
+"EndProject"        {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_ENDPROJECT; }
 
 "define"            {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_DEFINE; }
 "const"             {token_col = colo; colo += yyleng; yylval.str = strdup(yytext); rechercher(yytext,"Mot cle"," ",0,1," "); return mc_CONST; }

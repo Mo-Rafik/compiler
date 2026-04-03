@@ -62,13 +62,12 @@ void afficher_q() {
 }
 
 
-/* MODIFICATION : FORMAT DES ERREURS EXACT DU PDF*/
+int nbErrors = 0;
 
 void err_sem(const char *type_err, const char *entite)
 {
-    /* Format exact : Type_de_l'erreur, ligne X, colonne Y, entité */
-    fprintf(stderr,"%s, ligne %d, colonne %d, %s\n", type_err, line, colo, entite);
-    exit(1);
+    fprintf(stderr, "%s, ligne %d, colonne %d, %s\n", type_err, line, colo, entite);
+    nbErrors++;
 }
 
 int est_num(const char *t)
@@ -123,7 +122,7 @@ void declare_pending_vars(char *type)
 %token <entier> ENTIER ENTIER_SGN
 %token <reel> REEL REEL_SGN
 
-%token mc_BEGPROJ mc_SETUP mc_RUN mc_ENDPROJ
+%token mc_BEGPROJECT mc_SETUP mc_RUN mc_ENDPROJECT
 %token mc_DEFINE mc_CONST mc_INTEGER mc_FLOAT
 %token mc_IF mc_THEN mc_ELSE mc_ENDIF
 %token mc_LOOP mc_WHILE mc_ENDLOOP
@@ -155,10 +154,10 @@ void declare_pending_vars(char *type)
 %%
 
 S:
-    mc_BEGPROJ IDF pvg
+    mc_BEGPROJECT IDF pvg
     mc_SETUP dpt DECLS
     mc_RUN dpt acou INSTLIST acfer
-    mc_ENDPROJ pvg
+    mc_ENDPROJECT pvg
     {
         printf("Programme syntaxiquement correct\n");
         YYACCEPT;
@@ -168,6 +167,7 @@ S:
 /* DECLARATIONS */
 DECLS:
       DECLS DECL
+    | DECLS error pvg      { nbErrors++; yyerrok; }
     | DECL
 ;
 DECL:
@@ -239,11 +239,11 @@ CONSTVAL:
 
 /* INSTRUCTIONS */
 
-INSTLIST: 
-      INSTLIST INST 
+INSTLIST:
+      INSTLIST INST
+    | INSTLIST error pvg   { nbErrors++; yyerrok; }
     | /* vide */
 ;
-
 INST:
       AFCT
     | IF_STATEMENT
@@ -619,16 +619,23 @@ EXPRESSION:
 int main()
 {
     yyparse();
-    afficher();
-    afficher_q(); /* AJOUT : Appel pour afficher les quadruplets à la fin */
+
+    if (nbErrors == 0) {
+        afficher();
+        afficher_q();
+        printf("Programme  correct\n");
+    } else {
+        printf("Compilation terminee avec %d erreur(s)\n", nbErrors);
+    }
+
     return 0;
 }
 
 int yyerror(char *msg)
 {
-    
     fprintf(stderr, "Erreur syntaxique, ligne %d, colonne %d, %s\n", line, colo, msg);
-    return 1;
+    nbErrors++;
+    return 0;
 }
 
 int yywrap()
