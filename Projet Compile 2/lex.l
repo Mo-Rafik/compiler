@@ -165,7 +165,10 @@ comment1    "%%"[^\n]*
 {saut}              { line += yyleng; colo = 1; }
 
 .                   {
-                        printf("%s erreur lexicale, ligne %d, colonne %d\n", yytext, line, token_col, yytext);
-                        exit(1);
+                        printf("Erreur lexicale, ligne %d, colonne %d : '%s'\n",
+                          line, token_col, yytext);
+
+                        colo += yyleng;
+                        return ERROR;
                     }
 %%

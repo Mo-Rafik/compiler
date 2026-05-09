@@ -1100,16 +1100,19 @@ case 60:
 YY_RULE_SETUP
 #line 167 "lex.l"
 {
-                        printf("%s erreur lexicale, ligne %d, colonne %d\n", yytext, line, token_col, yytext);
-                        exit(1);
+                        printf("Erreur lexicale, ligne %d, colonne %d : '%s'\n",
+                          line, token_col, yytext);
+
+                        colo += yyleng;
+                        return ERROR;
                     }
 	YY_BREAK
 case 61:
 YY_RULE_SETUP
-#line 171 "lex.l"
+#line 174 "lex.l"
 ECHO;
 	YY_BREAK
-#line 1113 "lex.yy.c"
+#line 1116 "lex.yy.c"
 case YY_STATE_EOF(INITIAL):
 case YY_STATE_EOF(COMMENT):
 	yyterminate();
@@ -1996,5 +1999,5 @@ int main()
 	return 0;
 	}
 #endif
-#line 171 "lex.l"
+#line 174 "lex.l"
 

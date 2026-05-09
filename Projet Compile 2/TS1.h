@@ -228,7 +228,7 @@ int incompatibiliteDeType(char var[], char typeval[])
 
 void afficher(void)
 {
-    printf("\n\t============================== TABLE DES IDF ==============================\n");
+    printf("\n\t=            TABLE DES IDF              =\n");
     printf("\t| %-14s | %-10s | %-10s | %-10s | %-10s | %-10s |\n",
            "Nom", "Code", "Type", "Valeur", "Pos", "Tab");
     int i;       
@@ -244,7 +244,7 @@ void afficher(void)
         }
     }
 
-    printf("\n\t============================== TABLE DES MOTS CLES ==============================\n");
+    printf("\n\t=            TABLE DES MOTS CLES            =\n");
     tabSepMc *m = tabMotCle;
     while (m)
     {
@@ -252,7 +252,7 @@ void afficher(void)
         m = m->suiv;
     }
 
-    printf("\n\t============================== TABLE DES SEPARATEURS ==============================\n");
+    printf("\n\t=            TABLE DES SEPARATEURS            =\n");
     tabSepMc *s = tabSeparateur;
     while (s)
     {

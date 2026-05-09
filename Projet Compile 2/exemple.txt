@@ -23,7 +23,7 @@ Run:
 
     %% Erreur Sémantique : Variable non déclarée
     x <- 5;
-
+    a = a/0;
     %% Erreur Sémantique : Incompatibilité de type (Assigner float à int)
     var_test <- 5.5;
 
@@ -37,5 +37,6 @@ Run:
        Utilisation d'un caractère invalide comme @ ou # 
     *//
     var_test <- 10 @ 2;
+    x <- 7
 }
 EndProject;

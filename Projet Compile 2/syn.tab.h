@@ -89,7 +89,8 @@
      inf = 305,
      infegal = 306,
      egal = 307,
-     noegal = 308
+     noegal = 308,
+     ERROR = 309
    };
 #endif
 
@@ -100,7 +101,7 @@ typedef union YYSTYPE
 {
 
 /* Line 1676 of yacc.c  */
-#line 109 "syn.y"
+#line 518 "syn.y"
 
     int entier;
     float reel;
@@ -109,12 +110,13 @@ typedef union YYSTYPE
     struct {
         char type[20];
         char name[50];
+        int is_const;
     } expr_val;
 
 
 
 /* Line 1676 of yacc.c  */
-#line 118 "syn.tab.h"
+#line 120 "syn.tab.h"
 } YYSTYPE;
 # define YYSTYPE_IS_TRIVIAL 1
 # define yystype YYSTYPE /* obsolescent; will be withdrawn */

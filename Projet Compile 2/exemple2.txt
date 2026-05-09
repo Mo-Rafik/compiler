@@ -1,41 +1,167 @@
-BeginProject MonTestComplet;
+ AVANT OPTIMISATION :
+        000 - ( =     , 0            ,              , somme        )
+        001 - ( =     , 0.000000     ,              , moyenne      )
+        002 - ( =     , 3.141590     ,              , Pi           )
+        003 - ( =     , 100          ,              , Max          )
+        004 - ( =     , 10           ,              , x            )
+        005 - ( =     , 5            ,              , y            )
+        006 - ( =     , 2            ,              , z            )
+        007 - ( =     , 2.500000     ,              , a            )
+        008 - ( +     , a            , Pi           , T1           )
+        009 - ( *     , T1           , 2.000000     , T2           )
+        010 - ( =     , T2           ,              , b            )
+        011 - ( *     , y            , z            , T3           )
+        012 - ( +     , x            , T3           , T4           )
+        013 - ( =     , T4           ,              , Tabint[0]    )
+        014 - ( +     , b            , 3.500000     , T5           )
+        015 - ( /     , T5           , 2.000000     , T6           )
+        016 - ( =     , T6           ,              , Tabfloat[1]  )
+        017 - ( >     , x            , y            , T7           )
+        018 - ( +     , x            , y            , T8           )
+        019 - ( <     , z            , T8           , T9           )
+        020 - ( AND   , T7           , T9           , T10          )
+        021 - ( ==    , y            , 0            , T11          )
+        022 - ( NOT   , T11          ,              , T12          )
+        023 - ( OR    , T10          , T12          , T13          )
+        024 - ( BZ    , T13          ,              , 46           )
+        025 - ( +     , x            , y            , T14          )
+        026 - ( +     , T14          , z            , T15          )
+        027 - ( =     , T15          ,              , somme        )
+        028 - ( =     , 0            ,              , i            )
+        029 - ( <=    , i            , 10           , T16          )
+        030 - ( BZ    , T16          ,              , 45           )
+        031 - ( +     , Tabint[i]    , i            , T17          )
+        032 - ( =     , T17          ,              , Tabint[i]    )
+        033 - ( <     , i            , 5            , T18          )
+        034 - ( >     , Tabint[i]    , 10           , T19          )
+        035 - ( AND   , T18          , T19          , T20          )
+        036 - ( BZ    , T20          ,              , 40           )
+        037 - ( *     , Tabint[i]    , 1.500000     , T21          )
+        038 - ( =     , T21          ,              , Tabfloat[i]  )
+        039 - ( BR    ,              ,              , 42           )
+        040 - ( /     , Tabint[i]    , 2.000000     , T22          )
+        041 - ( =     , T22          ,              , Tabfloat[i]  )
+        042 - ( +     , i            , 1            , T23          )
+        043 - ( =     , T23          ,              , i            )
+        044 - ( BR    ,              ,              , 29           )
+        045 - ( BR    ,              ,              , 47           )
+        046 - ( =     , 0            ,              , somme        )
+        047 - ( <=    , x            , Max          , T24          )
+        048 - ( !=    , y            , 0            , T25          )
+        049 - ( <     , z            , 10           , T26          )
+        050 - ( OR    , T25          , T26          , T27          )
+        051 - ( AND   , T24          , T27          , T28          )
+        052 - ( BZ    , T28          ,              , 67           )
+        053 - ( +     , x            , 1            , T29          )
+        054 - ( =     , T29          ,              , x            )
+        055 - ( ==    , x            , y            , T30          )
+        056 - ( NOT   , T30          ,              , T31          )
+        057 - ( BZ    , T31          ,              , 66           )
+        058 - ( +     , y            , 1            , T32          )
+        059 - ( =     , T32          ,              , y            )
+        060 - ( +     , x            , 1            , T33          )
+        061 - ( +     , Tabint[0]    , Tabint[1]    , T34          )
+        062 - ( -     , x            , y            , T35          )
+        063 - ( *     , T34          , T35          , T36          )
+        064 - ( =     , T36          ,              , Tabint[T33]  )
+        065 - ( BR    ,              ,              , 55           )
+        066 - ( BR    ,              ,              , 47           )
+        067 - ( =     , 1            ,              , j            )
+        068 - ( <=    , j            , 20           , T37          )
+        069 - ( BZ    , T37          ,              , 79           )
+        070 - ( -     , j            , 1            , T38          )
+        071 - ( +     , Tabfloat[T38] , Tabfloat[j]  , T39          )
+        072 - ( /     , T39          , 2.000000     , T40          )
+        073 - ( =     , T40          ,              , Tabfloat[j]  )
+        074 - ( +     , moyenne      , Tabfloat[j]  , T41          )
+        075 - ( =     , T41          ,              , moyenne      )
+        076 - ( +     , j            , 1            , T42          )
+        077 - ( =     , T42          ,              , j            )
+        078 - ( BR    ,              ,              , 68           )
+        079 - ( /     , moyenne      , 20.000000    , T43          )
+        080 - ( =     , T43          ,              , moyenne      )
+        081 - ( IN    ,              ,              , x            )
+        082 - ( OUT   , MSG          ,              , "Valeur finale de x: " )
+        083 - ( OUT   , IDF          ,              , x            )
+        084 - ( OUT   , MSG          ,              , "Somme: "    )
+        085 - ( OUT   , IDF          ,              , somme        )
+        086 - ( OUT   , MSG          ,              , "Moyenne: "  )
+        087 - ( OUT   , IDF          ,              , moyenne      )
 
-Setup:
-    define i : integer;
-    define a | b : integer;
-    define res : float;
-    const Limite : integer = 10;
-    define MonTableau : [ integer ; 10 ];
 
-Run:%% test de run
-{
-    //* Test Affectation et Arithmétique *//
-    a = 5;
-    b = 2;
-    res = 1.5;
-    
-    //* Test Structure IF / ELSE *//
-    if (a > b) then : 
-    {
-        a = a + 1;
-    } 
-    else 
-    {
-        a = a - 1;
-    } endIf;
-
-    
-    i = 0;
-    loop while (i < Limite) 
-    {
-        MonTableau[i] = i * 2;
-        i = i + 1;
-    } endloop;
-
-    //* Test Boucle FOR et Sortie *//
-    for i in 0 to 4 
-    {
-        out ("Valeur : ", MonTableau[i]);
-    } endfor;
-}
-EndProject;
+        APRES OPTIMISATION :
+        000 - ( =     , 0            ,              , somme        )
+        001 - ( =     , 0.000000     ,              , moyenne      )
+        002 - ( =     , 3.141590     ,              , Pi           )
+        003 - ( =     , 100          ,              , Max          )
+        004 - ( =     , 10           ,              , x            )
+        005 - ( =     , 5            ,              , y            )
+        006 - ( =     , 2            ,              , z            )
+        007 - ( =     , 2.500000     ,              , a            )
+        008 - ( =     , 5.64159      ,              , T1           )
+        009 - ( =     , 11.2832      ,              , T2           )
+        010 - ( =     , 11.2832      ,              , b            )
+        011 - ( =     , 10           ,              , T3           )
+        012 - ( =     , 20           ,              , T4           )
+        013 - ( =     , 20           ,              , Tabint[0]    )
+        016 - ( =     , 7.3916       ,              , Tabfloat[1]  )
+        024 - ( BZ    , 1            ,              , 46           )
+        025 - ( +     , x            , y            , T14          )
+        026 - ( +     , T14          , 2            , T15          )
+        027 - ( =     , T15          ,              , somme        )
+        028 - ( =     , 0            ,              , i            )
+        029 - ( <=    , i            , 10           , T16          )
+        030 - ( BZ    , T16          ,              , 45           )
+        031 - ( +     , Tabint[i]    , i            , T17          )
+        032 - ( =     , T17          ,              , Tabint[i]    )
+        033 - ( <     , i            , 5            , T18          )
+        034 - ( >     , Tabint[i]    , 10           , T19          )
+        035 - ( AND   , T18          , T19          , T20          )
+        036 - ( BZ    , T20          ,              , 40           )
+        037 - ( *     , Tabint[i]    , 1.500000     , T21          )
+        038 - ( =     , T21          ,              , Tabfloat[i]  )
+        039 - ( BR    ,              ,              , 42           )
+        040 - ( /     , Tabint[i]    , 2.000000     , T22          )
+        041 - ( =     , T22          ,              , Tabfloat[i]  )
+        042 - ( +     , i            , 1            , T23          )
+        043 - ( =     , T23          ,              , i            )
+        044 - ( BR    ,              ,              , 29           )
+        045 - ( BR    ,              ,              , 47           )
+        046 - ( =     , 0            ,              , somme        )
+        047 - ( <=    , x            , 100          , T24          )
+        052 - ( BZ    , T24          ,              , 67           )
+        053 - ( +     , x            , 1            , T29          )
+        054 - ( =     , T29          ,              , x            )
+        055 - ( ==    , x            , y            , T30          )
+        056 - ( NOT   , T30          ,              , T31          )
+        057 - ( BZ    , T31          ,              , 66           )
+        058 - ( +     , y            , 1            , T32          )
+        059 - ( =     , T32          ,              , y            )
+        060 - ( +     , x            , 1            , T33          )
+        061 - ( +     , Tabint[0]    , Tabint[1]    , T34          )
+        062 - ( -     , x            , T32          , T35          )
+        063 - ( *     , T34          , T35          , T36          )
+        064 - ( =     , T36          ,              , Tabint[T33]  )
+        065 - ( BR    ,              ,              , 55           )
+        066 - ( BR    ,              ,              , 47           )
+        067 - ( =     , 1            ,              , j            )
+        068 - ( <=    , j            , 20           , T37          )
+        069 - ( BZ    , T37          ,              , 79           )
+        070 - ( -     , j            , 1            , T38          )
+        071 - ( +     , Tabfloat[T38] , Tabfloat[j]  , T39          )
+        072 - ( /     , T39          , 2.000000     , T40          )
+        073 - ( =     , T40          ,              , Tabfloat[j]  )
+        074 - ( +     , moyenne      , Tabfloat[j]  , T41          )
+        075 - ( =     , T41          ,              , moyenne      )
+        076 - ( +     , j            , 1            , T42          )
+        077 - ( =     , T42          ,              , j            )
+        078 - ( BR    ,              ,              , 68           )
+        079 - ( /     , moyenne      , 20.000000    , T43          )
+        080 - ( =     , T43          ,              , moyenne      )
+        081 - ( IN    ,              ,              , x            )
+        082 - ( OUT   , MSG          ,              , "Valeur finale de x: " )
+        083 - ( OUT   , IDF          ,              , x            )
+        084 - ( OUT   , MSG          ,              , "Somme: "    )
+        085 - ( OUT   , IDF          ,              , somme        )
+        086 - ( OUT   , MSG          ,              , "Moyenne: "  )
+        087 - ( OUT   , IDF          ,              , moyenne      )

@@ -74,10 +74,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 #include "TS1.h"
+
 
 int yylex(void);
 int yyerror(char *);
+void err_sem(const char *type_err, const char *entite);
 extern int line, colo;
 
 char saveFnom[25] = "GLOBAL";
@@ -89,7 +92,7 @@ int pendingCount = 0;
 int tailleTab = 0;
 
 
-/* AJOUT : STRUCTURES ET FONCTIONS DES QUADRUPLETS  */
+/* AJOUT:STRUCTURES ET FONCTIONS DES QUADRUPLETS  */
 
 
 typedef struct {
@@ -102,12 +105,17 @@ typedef struct {
 Quad quads[1000];
 int qc = 0;
 int cptTemp = 1;
+int quad_active[1000] = {0};
+
+#define ASSEMBLY_GEN_IMPLEMENTATION
+#include "assembly_gen.h"
 
 void quadr(const char *opr, const char *op1, const char *op2, const char *res) {
     strcpy(quads[qc].opr, opr);
     strcpy(quads[qc].op1, op1);
     strcpy(quads[qc].op2, op2);
     strcpy(quads[qc].res, res);
+    quad_active[qc] = 1;
     qc++;
 }
 
@@ -115,6 +123,394 @@ void ajour_quad(int num_quad, int colon_quad, const char *val) {
     if (colon_quad == 1) strcpy(quads[num_quad].op1, val);
     else if (colon_quad == 2) strcpy(quads[num_quad].op2, val);
     else if (colon_quad == 3) strcpy(quads[num_quad].res, val);
+}
+
+int is_number(const char *s)
+{
+    if (!s || !*s) return 0;
+    char *end;
+    strtod(s, &end);
+    return (*end == '\0');
+}
+
+int is_zero_num(const char *s)
+{
+    if (!is_number(s)) return 0;
+    return fabs(strtod(s, NULL)) < 1e-9;
+}
+
+int is_one_num(const char *s)
+{
+    if (!is_number(s)) return 0;
+    return fabs(strtod(s, NULL) - 1.0) < 1e-9;
+}
+
+/* ---- Helpers pour les operandes ---- */
+
+int is_array_access(const char *s) {
+    return s && strchr(s, '[') != NULL;
+}
+
+int is_temp_var(const char *s) {
+    int i;
+    if (!s || s[0] != 'T') return 0;
+    for (i = 1; s[i]; i++) {
+        if (s[i] < '0' || s[i] > '9') return 0;
+    }
+    return i > 1;
+}
+
+int is_control_flow(const char *op)
+{
+    return strcmp(op, "BZ") == 0 || strcmp(op, "BR") == 0;
+}
+
+int is_io_op(const char *op)
+{
+    return strcmp(op, "IN") == 0 || strcmp(op, "OUT") == 0;
+}
+
+/* ---- Constant Folding ---- */
+
+void fold_constants()
+{
+    int i;
+    char buf[64];
+    for (i = 0; i < qc; i++) {
+        if (!quad_active[i]) continue;
+        char *op = quads[i].opr;
+
+        if ((strcmp(op, "+") == 0 || strcmp(op, "-") == 0 ||
+             strcmp(op, "*") == 0 || strcmp(op, "/") == 0 ||
+             strcmp(op, ">") == 0 || strcmp(op, "<") == 0 ||
+             strcmp(op, ">=") == 0 || strcmp(op, "<=") == 0 ||
+             strcmp(op, "==") == 0 || strcmp(op, "!=") == 0)
+            && is_number(quads[i].op1) && is_number(quads[i].op2))
+        {
+            double a = atof(quads[i].op1);
+            double b = atof(quads[i].op2);
+            double result = 0;
+            int fold = 1;
+
+            if      (strcmp(op, "+") == 0)  result = a + b;
+            else if (strcmp(op, "-") == 0)  result = a - b;
+            else if (strcmp(op, "*") == 0)  result = a * b;
+            else if (strcmp(op, "/") == 0) {
+                if (fabs(b) < 1e-9) { fold = 0; }
+                else                 { result = a / b; }
+            }
+            else if (strcmp(op, ">") == 0)  result = a > b;
+            else if (strcmp(op, "<") == 0)  result = a < b;
+            else if (strcmp(op, ">=") == 0) result = a >= b;
+            else if (strcmp(op, "<=") == 0) result = a <= b;
+            else if (strcmp(op, "==") == 0) result = (fabs(a - b) < 1e-9) ? 1 : 0;
+            else if (strcmp(op, "!=") == 0) result = (fabs(a - b) >= 1e-9) ? 1 : 0;
+
+            if (fold) {
+                snprintf(buf, sizeof(buf), "%g", result);
+                strcpy(quads[i].opr, "=");
+                strcpy(quads[i].op1, buf);
+                quads[i].op2[0] = '\0';
+            }
+        }
+        else if (strcmp(op, "AND") == 0 && is_number(quads[i].op1) && is_number(quads[i].op2)) {
+            snprintf(buf, sizeof(buf), "%g",
+                     (!is_zero_num(quads[i].op1) && !is_zero_num(quads[i].op2)) ? 1.0 : 0.0);
+            strcpy(quads[i].opr, "="); strcpy(quads[i].op1, buf); quads[i].op2[0] = '\0';
+        }
+        else if (strcmp(op, "OR") == 0 && is_number(quads[i].op1) && is_number(quads[i].op2)) {
+            snprintf(buf, sizeof(buf), "%g",
+                     (!is_zero_num(quads[i].op1) || !is_zero_num(quads[i].op2)) ? 1.0 : 0.0);
+            strcpy(quads[i].opr, "="); strcpy(quads[i].op1, buf); quads[i].op2[0] = '\0';
+        }
+        else if (strcmp(op, "NOT") == 0 && is_number(quads[i].op1)) {
+            snprintf(buf, sizeof(buf), "%g", is_zero_num(quads[i].op1) ? 1.0 : 0.0);
+            strcpy(quads[i].opr, "="); strcpy(quads[i].op1, buf); quads[i].op2[0] = '\0';
+        }
+    }
+}
+
+/* ---- Algebraic Simplification (includes AND/OR with 0/1) ---- */
+
+void simplify_algebraic()
+{
+    int i;
+    for (i = 0; i < qc; i++) {
+        if (!quad_active[i]) continue;
+        char *op = quads[i].opr;
+
+        if (strcmp(op, "+") == 0) {
+            if (is_zero_num(quads[i].op1)) {
+                strcpy(quads[i].opr, "=");
+                strcpy(quads[i].op1, quads[i].op2);
+                quads[i].op2[0] = '\0';
+            } else if (is_zero_num(quads[i].op2)) {
+                strcpy(quads[i].opr, "=");
+                quads[i].op2[0] = '\0';
+            }
+        }
+        else if (strcmp(op, "-") == 0) {
+            if (is_zero_num(quads[i].op2)) {
+                strcpy(quads[i].opr, "=");
+                quads[i].op2[0] = '\0';
+            }
+            else if (strcmp(quads[i].op1, quads[i].op2) == 0) {
+                /* x - x = 0 */
+                strcpy(quads[i].opr, "=");
+                strcpy(quads[i].op1, "0");
+                quads[i].op2[0] = '\0';
+            }
+        }
+        else if (strcmp(op, "*") == 0) {
+            if (is_zero_num(quads[i].op1) || is_zero_num(quads[i].op2)) {
+                strcpy(quads[i].opr, "=");
+                strcpy(quads[i].op1, "0");
+                quads[i].op2[0] = '\0';
+            } else if (is_one_num(quads[i].op1)) {
+                strcpy(quads[i].opr, "=");
+                strcpy(quads[i].op1, quads[i].op2);
+                quads[i].op2[0] = '\0';
+            } else if (is_one_num(quads[i].op2)) {
+                strcpy(quads[i].opr, "=");
+                quads[i].op2[0] = '\0';
+            }
+        }
+        else if (strcmp(op, "/") == 0) {
+            if (is_one_num(quads[i].op2)) {
+                strcpy(quads[i].opr, "=");
+                quads[i].op2[0] = '\0';
+            }
+            else if (is_zero_num(quads[i].op1)) {
+                /* 0 / x = 0 */
+                strcpy(quads[i].opr, "=");
+                strcpy(quads[i].op1, "0");
+                quads[i].op2[0] = '\0';
+            }
+        }
+        /* AND simplifications partielles */
+        else if (strcmp(op, "AND") == 0) {
+            if (is_zero_num(quads[i].op1) || is_zero_num(quads[i].op2)) {
+                strcpy(quads[i].opr, "=");
+                strcpy(quads[i].op1, "0");
+                quads[i].op2[0] = '\0';
+            } else if (is_one_num(quads[i].op1)) {
+                strcpy(quads[i].opr, "=");
+                strcpy(quads[i].op1, quads[i].op2);
+                quads[i].op2[0] = '\0';
+            } else if (is_one_num(quads[i].op2)) {
+                strcpy(quads[i].opr, "=");
+                quads[i].op2[0] = '\0';
+            }
+        }
+        /* OR simplifications partielles */
+        else if (strcmp(op, "OR") == 0) {
+            if (is_one_num(quads[i].op1) || is_one_num(quads[i].op2)) {
+                strcpy(quads[i].opr, "=");
+                strcpy(quads[i].op1, "1");
+                quads[i].op2[0] = '\0';
+            } else if (is_zero_num(quads[i].op1)) {
+                strcpy(quads[i].opr, "=");
+                strcpy(quads[i].op1, quads[i].op2);
+                quads[i].op2[0] = '\0';
+            } else if (is_zero_num(quads[i].op2)) {
+                strcpy(quads[i].opr, "=");
+                quads[i].op2[0] = '\0';
+            }
+        }
+    }
+}
+
+/* ---- Global Constant Propagation ----
+   Propage les variables definies exactement une seule fois (jamais redefinies) */
+
+void propagate_global_constants()
+{
+    int i, j;
+    for (i = 0; i < qc; i++) {
+        if (!quad_active[i]) continue;
+        if (strcmp(quads[i].opr, "=") != 0) continue;
+        if (!is_number(quads[i].op1) || quads[i].op2[0] != '\0') continue;
+        if (is_array_access(quads[i].res)) continue;
+
+        char *var = quads[i].res;
+
+        /* Verifier si cette variable est redefinie ailleurs */
+        int redefined = 0;
+        for (j = 0; j < qc; j++) {
+            if (j == i || !quad_active[j]) continue;
+            if (strcmp(quads[j].res, var) == 0) { redefined = 1; break; }
+        }
+
+        if (!redefined) {
+            /* Variable constante globale : propager partout */
+            for (j = 0; j < qc; j++) {
+                if (j == i || !quad_active[j]) continue;
+                if (is_io_op(quads[j].opr)) continue;
+                if (strcmp(quads[j].op1, var) == 0)
+                    strcpy(quads[j].op1, quads[i].op1);
+                if (strcmp(quads[j].op2, var) == 0)
+                    strcpy(quads[j].op2, quads[i].op1);
+            }
+        }
+    }
+}
+
+/* ---- Local Constant Propagation (per basic block) ---- */
+
+void propagate_constants_local()
+{
+    int i, j;
+    int is_target[1000] = {0};
+
+    /* Identifier toutes les cibles de branchement */
+    for (i = 0; i < qc; i++) {
+        if (!quad_active[i]) continue;
+        if (is_control_flow(quads[i].opr)) {
+            int target = atoi(quads[i].res);
+            if (target >= 0 && target < 1000)
+                is_target[target] = 1;
+        }
+    }
+
+    for (i = 0; i < qc; i++) {
+        if (!quad_active[i]) continue;
+        if (strcmp(quads[i].opr, "=") != 0) continue;
+        if (!is_number(quads[i].op1) || quads[i].op2[0] != '\0') continue;
+        if (is_array_access(quads[i].res)) continue;
+
+        /* Propager dans le meme bloc de base */
+        for (j = i + 1; j < qc; j++) {
+            if (!quad_active[j]) continue;
+
+            /* Arreter a une frontiere de bloc (cible de branchement) */
+            if (is_target[j]) break;
+
+            /* Si la variable est redefinie, arreter */
+            if (strcmp(quads[j].res, quads[i].res) == 0) break;
+
+            /* Remplacer les utilisations */
+            if (strcmp(quads[j].op1, quads[i].res) == 0)
+                strcpy(quads[j].op1, quads[i].op1);
+            if (strcmp(quads[j].op2, quads[i].res) == 0)
+                strcpy(quads[j].op2, quads[i].op1);
+
+            /* Propager aussi dans le BZ (condition) puis arreter */
+            if (is_control_flow(quads[j].opr)) break;
+        }
+    }
+}
+
+/* ---- Copy Propagation (per basic block) ----
+   Si on a  = X , , Y  (X non-constante), remplacer Y par X dans le bloc */
+
+void propagate_copies()
+{
+    int i, j;
+    int is_target[1000] = {0};
+
+    for (i = 0; i < qc; i++) {
+        if (!quad_active[i]) continue;
+        if (is_control_flow(quads[i].opr)) {
+            int target = atoi(quads[i].res);
+            if (target >= 0 && target < 1000)
+                is_target[target] = 1;
+        }
+    }
+
+    for (i = 0; i < qc; i++) {
+        if (!quad_active[i]) continue;
+        if (strcmp(quads[i].opr, "=") != 0) continue;
+        if (quads[i].op2[0] != '\0') continue;
+        if (is_array_access(quads[i].res)) continue;
+        if (is_array_access(quads[i].op1)) continue;
+        if (quads[i].op1[0] == '\0') continue;
+
+        char *src = quads[i].op1;
+        char *dst = quads[i].res;
+
+        for (j = i + 1; j < qc; j++) {
+            if (!quad_active[j]) continue;
+            if (is_target[j]) break;
+
+            /* Si src est redefini, la copie n'est plus valide */
+            if (strcmp(quads[j].res, src) == 0 && !is_number(src)) break;
+            /* Si dst est redefini, arreter */
+            if (strcmp(quads[j].res, dst) == 0) break;
+
+            if (strcmp(quads[j].op1, dst) == 0)
+                strcpy(quads[j].op1, src);
+            if (strcmp(quads[j].op2, dst) == 0)
+                strcpy(quads[j].op2, src);
+
+            if (is_control_flow(quads[j].opr)) break;
+        }
+    }
+}
+
+/* ---- Dead Temporary Elimination ----
+   Supprimer les temporaires dont le resultat n'est jamais utilise */
+
+void eliminate_dead_temps()
+{
+    int i, j, used;
+    for (i = 0; i < qc; i++) {
+        if (!quad_active[i]) continue;
+        /* Ignorer les instructions de controle et d'E/S */
+        if (is_control_flow(quads[i].opr)) continue;
+        if (is_io_op(quads[i].opr)) continue;
+        /* Ne traiter que les temporaires */
+        if (!is_temp_var(quads[i].res)) continue;
+
+        /* Verifier si ce temporaire est utilise quelque part */
+        used = 0;
+        for (j = 0; j < qc; j++) {
+            if (j == i || !quad_active[j]) continue;
+            if (strcmp(quads[j].op1, quads[i].res) == 0 ||
+                strcmp(quads[j].op2, quads[i].res) == 0) {
+                used = 1;
+                break;
+            }
+            /* Verifier aussi dans les indices de tableau (ex: Tabint[T5]) */
+            if (strstr(quads[j].op1, quads[i].res) || strstr(quads[j].op2, quads[i].res) ||
+                strstr(quads[j].res, quads[i].res)) {
+                used = 1;
+                break;
+            }
+        }
+        if (!used) {
+            quad_active[i] = 0;
+        }
+    }
+}
+
+/* ---- Noop Assignment Elimination ---- */
+
+void eliminate_noop_assignments()
+{
+    int i;
+    for (i = 0; i < qc; i++) {
+        if (!quad_active[i]) continue;
+        if (strcmp(quads[i].opr, "=") == 0 && quads[i].op2[0] == '\0'
+            && strcmp(quads[i].op1, quads[i].res) == 0) {
+            quad_active[i] = 0;
+        }
+    }
+}
+
+/* ---- Main Optimization Driver ---- */
+
+void optimize_quads()
+{
+    int pass;
+    for (pass = 0; pass < 15; pass++) {
+        propagate_global_constants();
+        propagate_constants_local();
+        fold_constants();
+        simplify_algebraic();
+        propagate_copies();
+    }
+    eliminate_dead_temps();
+    eliminate_noop_assignments();
 }
 
 char* newTemp() {
@@ -127,6 +523,19 @@ void afficher_q() {
     printf("\n\t  CODE INTERMEDIAIRE (QUADRUPLETS) \n");
     int i;
     for(i = 0; i < qc; i++) {
+        if (!quad_active[i])
+            continue;
+        printf("\t%03d - ( %-5s , %-12s , %-12s , %-12s )\n", i, quads[i].opr, quads[i].op1, quads[i].op2, quads[i].res);
+    }
+    printf("\t \n");
+}
+
+void afficher_q_state(const char *title) {
+    printf("\n\t%s\n", title);
+    int i;
+    for(i = 0; i < qc; i++) {
+        if (!quad_active[i])
+            continue;
         printf("\t%03d - ( %-5s , %-12s , %-12s , %-12s )\n", i, quads[i].opr, quads[i].op1, quads[i].op2, quads[i].res);
     }
     printf("\t \n");
@@ -178,7 +587,7 @@ void declare_pending_vars(char *type)
 
 
 /* Line 189 of yacc.c  */
-#line 182 "syn.tab.c"
+#line 591 "syn.tab.c"
 
 /* Enabling traces.  */
 #ifndef YYDEBUG
@@ -255,7 +664,8 @@ void declare_pending_vars(char *type)
      inf = 305,
      infegal = 306,
      egal = 307,
-     noegal = 308
+     noegal = 308,
+     ERROR = 309
    };
 #endif
 
@@ -266,7 +676,7 @@ typedef union YYSTYPE
 {
 
 /* Line 214 of yacc.c  */
-#line 109 "syn.y"
+#line 518 "syn.y"
 
     int entier;
     float reel;
@@ -275,12 +685,13 @@ typedef union YYSTYPE
     struct {
         char type[20];
         char name[50];
+        int is_const;
     } expr_val;
 
 
 
 /* Line 214 of yacc.c  */
-#line 284 "syn.tab.c"
+#line 695 "syn.tab.c"
 } YYSTYPE;
 # define YYSTYPE_IS_TRIVIAL 1
 # define yystype YYSTYPE /* obsolescent; will be withdrawn */
@@ -292,7 +703,7 @@ typedef union YYSTYPE
 
 
 /* Line 264 of yacc.c  */
-#line 296 "syn.tab.c"
+#line 707 "syn.tab.c"
 
 #ifdef short
 # undef short
@@ -507,20 +918,20 @@ union yyalloc
 /* YYFINAL -- State number of the termination state.  */
 #define YYFINAL  4
 /* YYLAST -- Last index in YYTABLE.  */
-#define YYLAST   327
+#define YYLAST   343
 
 /* YYNTOKENS -- Number of terminals.  */
-#define YYNTOKENS  54
+#define YYNTOKENS  55
 /* YYNNTS -- Number of nonterminals.  */
 #define YYNNTS  25
 /* YYNRULES -- Number of rules.  */
-#define YYNRULES  65
+#define YYNRULES  67
 /* YYNRULES -- Number of states.  */
-#define YYNSTATES  169
+#define YYNSTATES  173
 
 /* YYTRANSLATE(YYLEX) -- Bison symbol number corresponding to YYLEX.  */
 #define YYUNDEFTOK  2
-#define YYMAXUTOK   308
+#define YYMAXUTOK   309
 
 #define YYTRANSLATE(YYX)						\
   ((unsigned int) (YYX) <= YYMAXUTOK ? yytranslate[YYX] : YYUNDEFTOK)
@@ -558,7 +969,7 @@ static const yytype_uint8 yytranslate[] =
       15,    16,    17,    18,    19,    20,    21,    22,    23,    24,
       25,    26,    27,    28,    29,    30,    31,    32,    33,    34,
       35,    36,    37,    38,    39,    40,    41,    42,    43,    44,
-      45,    46,    47,    48,    49,    50,    51,    52,    53
+      45,    46,    47,    48,    49,    50,    51,    52,    53,    54
 };
 
 #if YYDEBUG
@@ -566,57 +977,58 @@ static const yytype_uint8 yytranslate[] =
    YYRHS.  */
 static const yytype_uint16 yyprhs[] =
 {
-       0,     0,     3,    17,    20,    24,    26,    32,    40,    48,
-      58,    66,    68,    72,    74,    76,    78,    80,    82,    84,
-      87,    91,    92,    94,    96,    98,   100,   102,   104,   109,
-     111,   116,   121,   130,   131,   145,   146,   147,   160,   161,
-     162,   176,   182,   188,   190,   194,   196,   198,   203,   205,
-     209,   213,   217,   221,   225,   229,   233,   237,   241,   245,
-     249,   253,   256,   258,   263,   265
+       0,     0,     3,    17,    20,    24,    28,    30,    36,    44,
+      52,    62,    70,    72,    76,    78,    80,    82,    84,    86,
+      88,    91,    95,    99,   100,   102,   104,   106,   108,   110,
+     112,   117,   119,   124,   129,   138,   139,   153,   154,   155,
+     168,   169,   170,   184,   190,   196,   198,   202,   204,   206,
+     211,   213,   217,   221,   225,   229,   233,   237,   241,   245,
+     249,   253,   257,   261,   264,   266,   271,   273
 };
 
 /* YYRHS -- A `-1'-separated list of the rules' RHS.  */
 static const yytype_int8 yyrhs[] =
 {
-      55,     0,    -1,     9,     3,    38,    10,    39,    56,    11,
-      39,    36,    61,    37,    12,    38,    -1,    56,    57,    -1,
-      56,     1,    38,    -1,    57,    -1,    13,     3,    39,    59,
-      38,    -1,    13,     3,    44,    58,    39,    59,    38,    -1,
-      13,     3,    39,    59,    29,    60,    38,    -1,    13,     3,
-      39,    40,    59,    38,     5,    41,    38,    -1,    14,     3,
-      39,    59,    29,    60,    38,    -1,     3,    -1,    58,    44,
-       3,    -1,    15,    -1,    16,    -1,     5,    -1,     7,    -1,
-       6,    -1,     8,    -1,    61,    62,    -1,    61,     1,    38,
-      -1,    -1,    63,    -1,    66,    -1,    68,    -1,    71,    -1,
-      74,    -1,    75,    -1,    64,    29,    78,    38,    -1,     3,
-      -1,     3,    40,    78,    41,    -1,    17,    34,    78,    35,
-      -1,    65,    18,    39,    36,    61,    37,    20,    38,    -1,
-      -1,    65,    18,    39,    36,    61,    37,    67,    19,    36,
-      61,    37,    20,    38,    -1,    -1,    -1,    21,    69,    22,
-      34,    78,    35,    70,    36,    61,    37,    23,    38,    -1,
-      -1,    -1,    24,     3,    25,    78,    72,    26,    78,    73,
-      36,    61,    37,    27,    38,    -1,    25,    34,    64,    35,
-      38,    -1,    28,    34,    76,    35,    38,    -1,    77,    -1,
-      77,    42,    76,    -1,     4,    -1,     3,    -1,     3,    40,
-      78,    41,    -1,    60,    -1,    78,    30,    78,    -1,    78,
-      31,    78,    -1,    78,    32,    78,    -1,    78,    33,    78,
-      -1,    78,    48,    78,    -1,    78,    49,    78,    -1,    78,
-      50,    78,    -1,    78,    51,    78,    -1,    78,    52,    78,
-      -1,    78,    53,    78,    -1,    78,    46,    78,    -1,    78,
-      45,    78,    -1,    47,    78,    -1,     3,    -1,     3,    40,
-      78,    41,    -1,    60,    -1,    34,    78,    35,    -1
+      56,     0,    -1,     9,     3,    38,    10,    39,    57,    11,
+      39,    36,    62,    37,    12,    38,    -1,    57,    58,    -1,
+      57,     1,    38,    -1,    57,    54,    38,    -1,    58,    -1,
+      13,     3,    39,    60,    38,    -1,    13,     3,    44,    59,
+      39,    60,    38,    -1,    13,     3,    39,    60,    29,    61,
+      38,    -1,    13,     3,    39,    40,    60,    38,     5,    41,
+      38,    -1,    14,     3,    39,    60,    29,    61,    38,    -1,
+       3,    -1,    59,    44,     3,    -1,    15,    -1,    16,    -1,
+       5,    -1,     7,    -1,     6,    -1,     8,    -1,    62,    63,
+      -1,    62,     1,    38,    -1,    62,    54,    38,    -1,    -1,
+      64,    -1,    67,    -1,    69,    -1,    72,    -1,    75,    -1,
+      76,    -1,    65,    29,    79,    38,    -1,     3,    -1,     3,
+      40,    79,    41,    -1,    17,    34,    79,    35,    -1,    66,
+      18,    39,    36,    62,    37,    20,    38,    -1,    -1,    66,
+      18,    39,    36,    62,    37,    68,    19,    36,    62,    37,
+      20,    38,    -1,    -1,    -1,    21,    70,    22,    34,    79,
+      35,    71,    36,    62,    37,    23,    38,    -1,    -1,    -1,
+      24,     3,    25,    79,    73,    26,    79,    74,    36,    62,
+      37,    27,    38,    -1,    25,    34,    65,    35,    38,    -1,
+      28,    34,    77,    35,    38,    -1,    78,    -1,    78,    42,
+      77,    -1,     4,    -1,     3,    -1,     3,    40,    79,    41,
+      -1,    61,    -1,    79,    30,    79,    -1,    79,    31,    79,
+      -1,    79,    32,    79,    -1,    79,    33,    79,    -1,    79,
+      48,    79,    -1,    79,    49,    79,    -1,    79,    50,    79,
+      -1,    79,    51,    79,    -1,    79,    52,    79,    -1,    79,
+      53,    79,    -1,    79,    46,    79,    -1,    79,    45,    79,
+      -1,    47,    79,    -1,     3,    -1,     3,    40,    79,    41,
+      -1,    61,    -1,    34,    79,    35,    -1
 };
 
 /* YYRLINE[YYN] -- source line where rule number YYN was defined.  */
 static const yytype_uint16 yyrline[] =
 {
-       0,   157,   157,   169,   170,   171,   174,   180,   186,   200,
-     208,   224,   225,   229,   230,   234,   235,   236,   237,   243,
-     244,   245,   248,   249,   250,   251,   252,   253,   259,   272,
-     284,   304,   315,   322,   321,   341,   345,   340,   367,   383,
-     366,   415,   422,   426,   427,   431,   435,   442,   452,   461,
-     471,   481,   491,   501,   511,   521,   531,   541,   551,   561,
-     571,   581,   591,   600,   610,   613
+       0,   568,   568,   580,   581,   582,   583,   586,   592,   598,
+     612,   620,   637,   638,   642,   643,   647,   648,   649,   650,
+     656,   657,   658,   659,   662,   663,   664,   665,   666,   667,
+     673,   686,   699,   720,   731,   738,   737,   757,   761,   756,
+     783,   799,   782,   831,   838,   842,   843,   847,   851,   858,
+     868,   877,   888,   899,   910,   922,   933,   944,   955,   966,
+     977,   988,   999,  1010,  1021,  1031,  1042,  1045
 };
 #endif
 
@@ -632,8 +1044,8 @@ static const char *const yytname[] =
   "mc_ENDLOOP", "mc_FOR", "mc_IN", "mc_TO", "mc_ENDFOR", "mc_OUT", "AFF",
   "ADD", "SUB", "MUL", "DIV", "parou", "parfer", "acou", "acfer", "pvg",
   "dpt", "croou", "crofer", "vergule", "pt", "bar", "OR", "AND", "NON",
-  "sup", "supegal", "inf", "infegal", "egal", "noegal", "$accept", "S",
-  "DECLS", "DECL", "VARLIST", "TYPE", "CONSTVAL", "INSTLIST", "INST",
+  "sup", "supegal", "inf", "infegal", "egal", "noegal", "ERROR", "$accept",
+  "S", "DECLS", "DECL", "VARLIST", "TYPE", "CONSTVAL", "INSTLIST", "INST",
   "AFCT", "LVALUE", "IF_START", "IF_STATEMENT", "@1", "WHILE_STATEMENT",
   "@2", "@3", "FOR_STATEMENT", "@4", "@5", "INPUT_STATEMENT",
   "OUTPUT_STATEMENT", "OUTLIST", "OUTITEM", "EXPRESSION", 0
@@ -650,32 +1062,32 @@ static const yytype_uint16 yytoknum[] =
      275,   276,   277,   278,   279,   280,   281,   282,   283,   284,
      285,   286,   287,   288,   289,   290,   291,   292,   293,   294,
      295,   296,   297,   298,   299,   300,   301,   302,   303,   304,
-     305,   306,   307,   308
+     305,   306,   307,   308,   309
 };
 # endif
 
 /* YYR1[YYN] -- Symbol number of symbol that rule YYN derives.  */
 static const yytype_uint8 yyr1[] =
 {
-       0,    54,    55,    56,    56,    56,    57,    57,    57,    57,
-      57,    58,    58,    59,    59,    60,    60,    60,    60,    61,
-      61,    61,    62,    62,    62,    62,    62,    62,    63,    64,
-      64,    65,    66,    67,    66,    69,    70,    68,    72,    73,
-      71,    74,    75,    76,    76,    77,    77,    77,    77,    78,
-      78,    78,    78,    78,    78,    78,    78,    78,    78,    78,
-      78,    78,    78,    78,    78,    78
+       0,    55,    56,    57,    57,    57,    57,    58,    58,    58,
+      58,    58,    59,    59,    60,    60,    61,    61,    61,    61,
+      62,    62,    62,    62,    63,    63,    63,    63,    63,    63,
+      64,    65,    65,    66,    67,    68,    67,    70,    71,    69,
+      73,    74,    72,    75,    76,    77,    77,    78,    78,    78,
+      78,    79,    79,    79,    79,    79,    79,    79,    79,    79,
+      79,    79,    79,    79,    79,    79,    79,    79
 };
 
 /* YYR2[YYN] -- Number of symbols composing right hand side of rule YYN.  */
 static const yytype_uint8 yyr2[] =
 {
-       0,     2,    13,     2,     3,     1,     5,     7,     7,     9,
-       7,     1,     3,     1,     1,     1,     1,     1,     1,     2,
-       3,     0,     1,     1,     1,     1,     1,     1,     4,     1,
-       4,     4,     8,     0,    13,     0,     0,    12,     0,     0,
-      13,     5,     5,     1,     3,     1,     1,     4,     1,     3,
-       3,     3,     3,     3,     3,     3,     3,     3,     3,     3,
-       3,     2,     1,     4,     1,     3
+       0,     2,    13,     2,     3,     3,     1,     5,     7,     7,
+       9,     7,     1,     3,     1,     1,     1,     1,     1,     1,
+       2,     3,     3,     0,     1,     1,     1,     1,     1,     1,
+       4,     1,     4,     4,     8,     0,    13,     0,     0,    12,
+       0,     0,    13,     5,     5,     1,     3,     1,     1,     4,
+       1,     3,     3,     3,     3,     3,     3,     3,     3,     3,
+       3,     3,     3,     2,     1,     4,     1,     3
 };
 
 /* YYDEFACT[STATE-NAME] -- Default rule to reduce with in state
@@ -684,62 +1096,64 @@ static const yytype_uint8 yyr2[] =
 static const yytype_uint8 yydefact[] =
 {
        0,     0,     0,     0,     1,     0,     0,     0,     0,     0,
-       0,     5,     0,     0,     0,     0,     3,     0,     0,     0,
-       4,     0,    13,    14,     0,     0,    11,     0,     0,    21,
-       0,     0,     6,     0,     0,     0,     0,     0,    15,    17,
-      16,    18,     0,     0,    12,     0,     0,    29,     0,    35,
-       0,     0,     0,     0,    19,    22,     0,     0,    23,    24,
-      25,    26,    27,     0,     8,     7,    10,    20,     0,     0,
-       0,     0,     0,     0,     0,     0,     0,     0,    62,     0,
-       0,    64,     0,     0,     0,     0,     0,    46,    45,    48,
-       0,    43,     2,     0,     0,     9,     0,     0,    61,     0,
-       0,     0,     0,    30,     0,     0,     0,     0,     0,     0,
-       0,     0,    31,     0,    38,     0,     0,     0,     0,    28,
-      21,     0,    65,    49,    50,    51,    52,    60,    59,    53,
-      54,    55,    56,    57,    58,     0,     0,    41,     0,    42,
-      44,     0,    63,    36,     0,    47,    33,     0,    39,     0,
-       0,    21,     0,    32,     0,     0,    21,    21,     0,     0,
-       0,     0,     0,     0,    37,     0,     0,    40,    34
+       0,     6,     0,     0,     0,     0,     0,     3,     0,     0,
+       0,     4,     0,     5,    14,    15,     0,     0,    12,     0,
+       0,    23,     0,     0,     7,     0,     0,     0,     0,     0,
+      16,    18,    17,    19,     0,     0,    13,     0,     0,    31,
+       0,    37,     0,     0,     0,     0,     0,    20,    24,     0,
+       0,    25,    26,    27,    28,    29,     0,     9,     8,    11,
+      21,     0,     0,     0,     0,     0,     0,     0,    22,     0,
+       0,     0,    64,     0,     0,    66,     0,     0,     0,     0,
+       0,    48,    47,    50,     0,    45,     2,     0,     0,    10,
+       0,     0,    63,     0,     0,     0,     0,    32,     0,     0,
+       0,     0,     0,     0,     0,     0,    33,     0,    40,     0,
+       0,     0,     0,    30,    23,     0,    67,    51,    52,    53,
+      54,    62,    61,    55,    56,    57,    58,    59,    60,     0,
+       0,    43,     0,    44,    46,     0,    65,    38,     0,    49,
+      35,     0,    41,     0,     0,    23,     0,    34,     0,     0,
+      23,    23,     0,     0,     0,     0,     0,     0,    39,     0,
+       0,    42,    36
 };
 
 /* YYDEFGOTO[NTERM-NUM].  */
 static const yytype_int16 yydefgoto[] =
 {
-      -1,     2,    10,    11,    27,    25,    81,    36,    54,    55,
-      56,    57,    58,   150,    59,    70,   147,    60,   136,   152,
-      61,    62,    90,    91,    82
+      -1,     2,    10,    11,    29,    27,    85,    38,    57,    58,
+      59,    60,    61,   154,    62,    73,   151,    63,   140,   156,
+      64,    65,    94,    95,    86
 };
 
 /* YYPACT[STATE-NUM] -- Index in YYTABLE of the portion describing
    STATE-NUM.  */
-#define YYPACT_NINF -101
+#define YYPACT_NINF -124
 static const yytype_int16 yypact[] =
 {
-      -6,     6,    11,   -25,  -101,     5,    -5,     8,    26,    34,
-      52,  -101,   -27,    25,    21,    30,  -101,   -10,    68,    17,
-    -101,    36,  -101,  -101,    17,   -28,  -101,    -8,    47,  -101,
-      39,   105,  -101,    17,    76,   105,    57,    75,  -101,  -101,
-    -101,  -101,    48,    60,  -101,    64,    65,    50,    74,  -101,
-     103,    80,    82,   108,  -101,  -101,    88,   100,  -101,  -101,
-    -101,  -101,  -101,    83,  -101,  -101,  -101,  -101,    20,    20,
-     109,   102,   127,   319,    95,    20,   101,    96,   110,    20,
-      20,  -101,   106,   130,   114,    20,   111,   113,  -101,  -101,
-     129,   107,  -101,   139,   131,  -101,    20,   163,  -101,    20,
-      20,    20,    20,  -101,    20,    20,    20,    20,    20,    20,
-      20,    20,  -101,    20,   259,   128,    20,   135,   319,  -101,
-    -101,   187,  -101,    29,    29,  -101,  -101,   173,   268,   112,
-     112,   112,   112,   221,   221,   211,   142,  -101,   235,  -101,
-    -101,    67,  -101,  -101,    20,  -101,   154,   150,   259,   159,
-     180,  -101,   164,  -101,   165,    72,  -101,  -101,   179,    98,
-     104,   169,   183,   207,  -101,   191,   192,  -101,  -101
+      -3,    19,    33,    17,  -124,    49,    22,    -4,    59,    60,
+      10,  -124,   -32,    27,    29,    30,    35,  -124,   -13,    74,
+       1,  -124,    47,  -124,  -124,  -124,     1,   -24,  -124,   -26,
+      58,  -124,    48,   128,  -124,     1,    88,   128,    51,    90,
+    -124,  -124,  -124,  -124,    55,    69,  -124,    70,    71,    75,
+      63,  -124,   115,    87,    91,   110,    86,  -124,  -124,    98,
+     111,  -124,  -124,  -124,  -124,  -124,   100,  -124,  -124,  -124,
+    -124,    23,    23,   109,   117,   142,    96,   108,  -124,    23,
+     114,   112,   120,    23,    23,  -124,   126,   152,   113,    23,
+     119,   121,  -124,  -124,   130,   124,  -124,   161,   132,  -124,
+      23,   185,  -124,    23,    23,    23,    23,  -124,    23,    23,
+      23,    23,    23,    23,    23,    23,  -124,    23,   281,   125,
+      23,   131,    96,  -124,  -124,   209,  -124,     2,     2,  -124,
+    -124,   195,   290,   107,   107,   107,   107,   243,   243,   233,
+     136,  -124,   257,  -124,  -124,    57,  -124,  -124,    23,  -124,
+     150,   137,   281,   148,   169,  -124,   144,  -124,   153,    89,
+    -124,  -124,   167,    95,   127,   157,   181,   176,  -124,   183,
+     184,  -124,  -124
 };
 
 /* YYPGOTO[NTERM-NUM].  */
 static const yytype_int16 yypgoto[] =
 {
-    -101,  -101,  -101,   224,  -101,   -17,   -31,  -100,  -101,  -101,
-     175,  -101,  -101,  -101,  -101,  -101,  -101,  -101,  -101,  -101,
-    -101,  -101,   132,  -101,   -61
+    -124,  -124,  -124,   213,  -124,    45,   -33,  -123,  -124,  -124,
+     149,  -124,  -124,  -124,  -124,  -124,  -124,  -124,  -124,  -124,
+    -124,  -124,    97,  -124,   -64
 };
 
 /* YYTABLE[YYPACT[STATE-NUM]].  What to do in state STATE-NUM.  If
@@ -749,99 +1163,104 @@ static const yytype_int16 yypgoto[] =
 #define YYTABLE_NINF -1
 static const yytype_uint8 yytable[] =
 {
-      42,    31,    28,     1,    45,    22,    23,    30,    83,     3,
-      32,     4,    17,     5,    93,     6,    43,    18,    97,    98,
-     141,     8,     9,    78,   114,    38,    39,    40,    41,    12,
-      24,    33,    22,    23,     7,   121,    34,    13,   123,   124,
-     125,   126,    89,   127,   128,   129,   130,   131,   132,   133,
-     134,   155,   135,    14,    79,   138,   159,   160,    46,    20,
-      47,   101,   102,    15,    19,     8,     9,    80,    46,    21,
-      47,    26,    29,    46,    48,    47,    35,    37,    49,    44,
-      63,    50,    51,   148,    48,    52,    64,    89,    49,    48,
-      68,    50,    51,    49,    53,    52,    50,    51,    65,    46,
-      52,    47,    66,    67,   146,    46,    71,    47,    69,   158,
-      38,    39,    40,    41,    72,    48,    73,    75,    76,    49,
-      74,    48,    50,    51,    77,    49,    52,    85,    50,    51,
-      47,    84,    52,    92,    95,   162,    99,   100,   101,   102,
-      94,   163,    99,   100,   101,   102,   115,   103,   113,   118,
-      96,   104,   105,   116,   106,   107,   108,   109,   110,   111,
-      99,   100,   101,   102,   117,   112,   137,   120,   144,    99,
-     100,   101,   102,   139,   149,   104,   105,   119,   106,   107,
-     108,   109,   110,   111,   104,   105,   151,   106,   107,   108,
-     109,   110,   111,    99,   100,   101,   102,   153,   122,   154,
-     156,   157,   161,    99,   100,   101,   102,   164,   104,   105,
-     165,   106,   107,   108,   109,   110,   111,    99,   100,   101,
-     102,   106,   107,   108,   109,   110,   111,   166,   142,   167,
-     168,     0,   104,   105,    16,   106,   107,   108,   109,   110,
-     111,    99,   100,   101,   102,     0,   143,    86,     0,     0,
-     140,    99,   100,   101,   102,     0,   104,   105,     0,   106,
-     107,   108,   109,   110,   111,    99,   100,   101,   102,   106,
-     107,   108,   109,     0,     0,     0,   145,     0,     0,     0,
-     104,   105,     0,   106,   107,   108,   109,   110,   111,    99,
-     100,   101,   102,     0,     0,     0,     0,     0,    99,   100,
-     101,   102,     0,     0,   104,   105,     0,   106,   107,   108,
-     109,   110,   111,   104,     0,     0,   106,   107,   108,   109,
-     110,   111,    87,    88,    38,    39,    40,    41
+      44,   145,    24,    25,    47,    33,     1,    18,    87,     8,
+       9,    14,    19,    35,    34,    97,    24,    25,    36,   101,
+     102,    15,     3,     8,     9,   118,    82,    26,    40,    41,
+      42,    43,   159,     4,   105,   106,   125,   163,   164,   127,
+     128,   129,   130,    93,   131,   132,   133,   134,   135,   136,
+     137,   138,    48,   139,    49,     5,   142,    83,    48,     6,
+      49,     7,    12,    13,    16,    30,    20,    21,    50,    22,
+      84,    32,    51,    23,    50,    52,    53,    28,    51,    54,
+      45,    52,    53,    31,   152,    54,    39,    37,    55,    93,
+      48,    46,    49,    67,   150,    66,    48,    72,    49,    91,
+      92,    40,    41,    42,    43,    56,    50,    68,    69,    70,
+      51,    56,    50,    52,    53,    71,    51,    54,    74,    52,
+      53,    75,    77,    54,    78,    76,   162,    79,    48,    80,
+      49,    88,   166,    40,    41,    42,    43,   103,   104,   105,
+     106,    81,    89,    56,    50,    49,    96,   117,    51,    56,
+      99,    52,    53,    98,   119,    54,   103,   104,   105,   106,
+     100,   120,   148,   141,   167,   121,   122,   107,   124,   143,
+     153,   108,   109,   155,   110,   111,   112,   113,   114,   115,
+     160,    56,   103,   104,   105,   106,   157,   116,   158,   161,
+     165,   103,   104,   105,   106,   168,   170,   108,   109,   123,
+     110,   111,   112,   113,   114,   115,   108,   109,   169,   110,
+     111,   112,   113,   114,   115,   103,   104,   105,   106,   144,
+     126,   171,   172,    17,    90,   103,   104,   105,   106,     0,
+     108,   109,     0,   110,   111,   112,   113,   114,   115,   103,
+     104,   105,   106,   110,   111,   112,   113,   114,   115,     0,
+     146,     0,     0,     0,   108,   109,     0,   110,   111,   112,
+     113,   114,   115,   103,   104,   105,   106,     0,   147,     0,
+       0,     0,     0,   103,   104,   105,   106,     0,   108,   109,
+       0,   110,   111,   112,   113,   114,   115,   103,   104,   105,
+     106,   110,   111,   112,   113,     0,     0,     0,   149,     0,
+       0,     0,   108,   109,     0,   110,   111,   112,   113,   114,
+     115,   103,   104,   105,   106,     0,     0,     0,     0,     0,
+     103,   104,   105,   106,     0,     0,   108,   109,     0,   110,
+     111,   112,   113,   114,   115,   108,     0,     0,   110,   111,
+     112,   113,   114,   115
 };
 
 static const yytype_int16 yycheck[] =
 {
-      31,    29,    19,     9,    35,    15,    16,    24,    69,     3,
-      38,     0,    39,    38,    75,    10,    33,    44,    79,    80,
-     120,    13,    14,     3,    85,     5,     6,     7,     8,     3,
-      40,    39,    15,    16,    39,    96,    44,     3,    99,   100,
-     101,   102,    73,   104,   105,   106,   107,   108,   109,   110,
-     111,   151,   113,     1,    34,   116,   156,   157,     1,    38,
-       3,    32,    33,    11,    39,    13,    14,    47,     1,    39,
-       3,     3,    36,     1,    17,     3,    29,    38,    21,     3,
-       5,    24,    25,   144,    17,    28,    38,   118,    21,    17,
-      40,    24,    25,    21,    37,    28,    24,    25,    38,     1,
-      28,     3,    38,    38,    37,     1,     3,     3,    34,    37,
-       5,     6,     7,     8,    34,    17,    34,    29,    18,    21,
-      12,    17,    24,    25,    41,    21,    28,    25,    24,    25,
-       3,    22,    28,    38,    38,    37,    30,    31,    32,    33,
-      39,    37,    30,    31,    32,    33,    35,    41,    34,    42,
-      40,    45,    46,    40,    48,    49,    50,    51,    52,    53,
-      30,    31,    32,    33,    35,    35,    38,    36,    26,    30,
-      31,    32,    33,    38,    20,    45,    46,    38,    48,    49,
-      50,    51,    52,    53,    45,    46,    36,    48,    49,    50,
-      51,    52,    53,    30,    31,    32,    33,    38,    35,    19,
-      36,    36,    23,    30,    31,    32,    33,    38,    45,    46,
-      27,    48,    49,    50,    51,    52,    53,    30,    31,    32,
-      33,    48,    49,    50,    51,    52,    53,    20,    41,    38,
-      38,    -1,    45,    46,    10,    48,    49,    50,    51,    52,
-      53,    30,    31,    32,    33,    -1,    35,    72,    -1,    -1,
-     118,    30,    31,    32,    33,    -1,    45,    46,    -1,    48,
-      49,    50,    51,    52,    53,    30,    31,    32,    33,    48,
-      49,    50,    51,    -1,    -1,    -1,    41,    -1,    -1,    -1,
+      33,   124,    15,    16,    37,    29,     9,    39,    72,    13,
+      14,     1,    44,    39,    38,    79,    15,    16,    44,    83,
+      84,    11,     3,    13,    14,    89,     3,    40,     5,     6,
+       7,     8,   155,     0,    32,    33,   100,   160,   161,   103,
+     104,   105,   106,    76,   108,   109,   110,   111,   112,   113,
+     114,   115,     1,   117,     3,    38,   120,    34,     1,    10,
+       3,    39,     3,     3,    54,    20,    39,    38,    17,    39,
+      47,    26,    21,    38,    17,    24,    25,     3,    21,    28,
+      35,    24,    25,    36,   148,    28,    38,    29,    37,   122,
+       1,     3,     3,    38,    37,     5,     1,    34,     3,     3,
+       4,     5,     6,     7,     8,    54,    17,    38,    38,    38,
+      21,    54,    17,    24,    25,    40,    21,    28,     3,    24,
+      25,    34,    12,    28,    38,    34,    37,    29,     1,    18,
+       3,    22,    37,     5,     6,     7,     8,    30,    31,    32,
+      33,    41,    25,    54,    17,     3,    38,    34,    21,    54,
+      38,    24,    25,    39,    35,    28,    30,    31,    32,    33,
+      40,    40,    26,    38,    37,    35,    42,    41,    36,    38,
+      20,    45,    46,    36,    48,    49,    50,    51,    52,    53,
+      36,    54,    30,    31,    32,    33,    38,    35,    19,    36,
+      23,    30,    31,    32,    33,    38,    20,    45,    46,    38,
+      48,    49,    50,    51,    52,    53,    45,    46,    27,    48,
+      49,    50,    51,    52,    53,    30,    31,    32,    33,   122,
+      35,    38,    38,    10,    75,    30,    31,    32,    33,    -1,
       45,    46,    -1,    48,    49,    50,    51,    52,    53,    30,
-      31,    32,    33,    -1,    -1,    -1,    -1,    -1,    30,    31,
-      32,    33,    -1,    -1,    45,    46,    -1,    48,    49,    50,
-      51,    52,    53,    45,    -1,    -1,    48,    49,    50,    51,
-      52,    53,     3,     4,     5,     6,     7,     8
+      31,    32,    33,    48,    49,    50,    51,    52,    53,    -1,
+      41,    -1,    -1,    -1,    45,    46,    -1,    48,    49,    50,
+      51,    52,    53,    30,    31,    32,    33,    -1,    35,    -1,
+      -1,    -1,    -1,    30,    31,    32,    33,    -1,    45,    46,
+      -1,    48,    49,    50,    51,    52,    53,    30,    31,    32,
+      33,    48,    49,    50,    51,    -1,    -1,    -1,    41,    -1,
+      -1,    -1,    45,    46,    -1,    48,    49,    50,    51,    52,
+      53,    30,    31,    32,    33,    -1,    -1,    -1,    -1,    -1,
+      30,    31,    32,    33,    -1,    -1,    45,    46,    -1,    48,
+      49,    50,    51,    52,    53,    45,    -1,    -1,    48,    49,
+      50,    51,    52,    53
 };
 
 /* YYSTOS[STATE-NUM] -- The (internal number of the) accessing
    symbol of state STATE-NUM.  */
 static const yytype_uint8 yystos[] =
 {
-       0,     9,    55,     3,     0,    38,    10,    39,    13,    14,
-      56,    57,     3,     3,     1,    11,    57,    39,    44,    39,
-      38,    39,    15,    16,    40,    59,     3,    58,    59,    36,
-      59,    29,    38,    39,    44,    29,    61,    38,     5,     6,
-       7,     8,    60,    59,     3,    60,     1,     3,    17,    21,
-      24,    25,    28,    37,    62,    63,    64,    65,    66,    68,
-      71,    74,    75,     5,    38,    38,    38,    38,    40,    34,
-      69,     3,    34,    34,    12,    29,    18,    41,     3,    34,
-      47,    60,    78,    78,    22,    25,    64,     3,     4,    60,
-      76,    77,    38,    78,    39,    38,    40,    78,    78,    30,
-      31,    32,    33,    41,    45,    46,    48,    49,    50,    51,
-      52,    53,    35,    34,    78,    35,    40,    35,    42,    38,
-      36,    78,    35,    78,    78,    78,    78,    78,    78,    78,
-      78,    78,    78,    78,    78,    78,    72,    38,    78,    38,
-      76,    61,    41,    35,    26,    41,    37,    70,    78,    20,
-      67,    36,    73,    38,    19,    61,    36,    36,    37,    61,
-      61,    23,    37,    37,    38,    27,    20,    38,    38
+       0,     9,    56,     3,     0,    38,    10,    39,    13,    14,
+      57,    58,     3,     3,     1,    11,    54,    58,    39,    44,
+      39,    38,    39,    38,    15,    16,    40,    60,     3,    59,
+      60,    36,    60,    29,    38,    39,    44,    29,    62,    38,
+       5,     6,     7,     8,    61,    60,     3,    61,     1,     3,
+      17,    21,    24,    25,    28,    37,    54,    63,    64,    65,
+      66,    67,    69,    72,    75,    76,     5,    38,    38,    38,
+      38,    40,    34,    70,     3,    34,    34,    12,    38,    29,
+      18,    41,     3,    34,    47,    61,    79,    79,    22,    25,
+      65,     3,     4,    61,    77,    78,    38,    79,    39,    38,
+      40,    79,    79,    30,    31,    32,    33,    41,    45,    46,
+      48,    49,    50,    51,    52,    53,    35,    34,    79,    35,
+      40,    35,    42,    38,    36,    79,    35,    79,    79,    79,
+      79,    79,    79,    79,    79,    79,    79,    79,    79,    79,
+      73,    38,    79,    38,    77,    62,    41,    35,    26,    41,
+      37,    71,    79,    20,    68,    36,    74,    38,    19,    62,
+      36,    36,    37,    62,    62,    23,    37,    37,    38,    27,
+      20,    38,    38
 };
 
 #define yyerrok		(yyerrstatus = 0)
@@ -1655,7 +2074,7 @@ yyreduce:
         case 2:
 
 /* Line 1455 of yacc.c  */
-#line 161 "syn.y"
+#line 572 "syn.y"
     {
         printf("Programme syntaxiquement correct\n");
         YYACCEPT;
@@ -1665,34 +2084,41 @@ yyreduce:
   case 4:
 
 /* Line 1455 of yacc.c  */
-#line 170 "syn.y"
+#line 581 "syn.y"
     { nbErrors++; yyerrok; ;}
     break;
 
-  case 6:
+  case 5:
 
 /* Line 1455 of yacc.c  */
-#line 175 "syn.y"
+#line 582 "syn.y"
+    { yyerrok; ;}
+    break;
+
+  case 7:
+
+/* Line 1455 of yacc.c  */
+#line 587 "syn.y"
     {
           add_pending((yyvsp[(2) - (5)].str));
           declare_pending_vars((yyvsp[(4) - (5)].str));
       ;}
     break;
 
-  case 7:
+  case 8:
 
 /* Line 1455 of yacc.c  */
-#line 181 "syn.y"
+#line 593 "syn.y"
     {
           add_pending((yyvsp[(2) - (7)].str));
           declare_pending_vars((yyvsp[(6) - (7)].str));
       ;}
     break;
 
-  case 8:
+  case 9:
 
 /* Line 1455 of yacc.c  */
-#line 187 "syn.y"
+#line 599 "syn.y"
     {
           if(doubleDeclaration((yyvsp[(2) - (7)].str),saveFnom))
               err_sem("Double declaration",(yyvsp[(2) - (7)].str));
@@ -1707,10 +2133,10 @@ yyreduce:
       ;}
     break;
 
-  case 9:
+  case 10:
 
 /* Line 1455 of yacc.c  */
-#line 201 "syn.y"
+#line 613 "syn.y"
     {
           if((yyvsp[(7) - (9)].entier)<=0)
               err_sem("Taille tableau invalide",(yyvsp[(2) - (9)].str));
@@ -1719,10 +2145,10 @@ yyreduce:
       ;}
     break;
 
-  case 10:
+  case 11:
 
 /* Line 1455 of yacc.c  */
-#line 209 "syn.y"
+#line 621 "syn.y"
     {
           if(doubleDeclaration((yyvsp[(2) - (7)].str),saveFnom))
               err_sem("Double declaration",(yyvsp[(2) - (7)].str));
@@ -1737,73 +2163,80 @@ yyreduce:
       ;}
     break;
 
-  case 11:
-
-/* Line 1455 of yacc.c  */
-#line 224 "syn.y"
-    { add_pending((yyvsp[(1) - (1)].str)); ;}
-    break;
-
   case 12:
 
 /* Line 1455 of yacc.c  */
-#line 225 "syn.y"
-    { add_pending((yyvsp[(3) - (3)].str)); ;}
+#line 637 "syn.y"
+    { add_pending((yyvsp[(1) - (1)].str)); ;}
     break;
 
   case 13:
 
 /* Line 1455 of yacc.c  */
-#line 229 "syn.y"
-    { (yyval.str)="INTEGER"; ;}
+#line 638 "syn.y"
+    { add_pending((yyvsp[(3) - (3)].str)); ;}
     break;
 
   case 14:
 
 /* Line 1455 of yacc.c  */
-#line 230 "syn.y"
-    { (yyval.str)="FLOAT"; ;}
+#line 642 "syn.y"
+    { (yyval.str)="INTEGER"; ;}
     break;
 
   case 15:
 
 /* Line 1455 of yacc.c  */
-#line 234 "syn.y"
-    { lastConstVal=(yyvsp[(1) - (1)].entier); strcpy((yyval.expr_val).type, "INTEGER"); sprintf((yyval.expr_val).name, "%d", (yyvsp[(1) - (1)].entier)); ;}
+#line 643 "syn.y"
+    { (yyval.str)="FLOAT"; ;}
     break;
 
   case 16:
 
 /* Line 1455 of yacc.c  */
-#line 235 "syn.y"
-    { lastConstVal=(yyvsp[(1) - (1)].reel); strcpy((yyval.expr_val).type, "FLOAT"); sprintf((yyval.expr_val).name, "%f", (yyvsp[(1) - (1)].reel)); ;}
+#line 647 "syn.y"
+    { lastConstVal=(yyvsp[(1) - (1)].entier); strcpy((yyval.expr_val).type, "INTEGER"); sprintf((yyval.expr_val).name, "%d", (yyvsp[(1) - (1)].entier)); (yyval.expr_val).is_const = 1; ;}
     break;
 
   case 17:
 
 /* Line 1455 of yacc.c  */
-#line 236 "syn.y"
-    { lastConstVal=(yyvsp[(1) - (1)].entier); strcpy((yyval.expr_val).type, "INTEGER"); sprintf((yyval.expr_val).name, "%d", (yyvsp[(1) - (1)].entier)); ;}
+#line 648 "syn.y"
+    { lastConstVal=(yyvsp[(1) - (1)].reel); strcpy((yyval.expr_val).type, "FLOAT"); sprintf((yyval.expr_val).name, "%f", (yyvsp[(1) - (1)].reel)); (yyval.expr_val).is_const = 1; ;}
     break;
 
   case 18:
 
 /* Line 1455 of yacc.c  */
-#line 237 "syn.y"
-    { lastConstVal=(yyvsp[(1) - (1)].reel); strcpy((yyval.expr_val).type, "FLOAT"); sprintf((yyval.expr_val).name, "%f", (yyvsp[(1) - (1)].reel)); ;}
+#line 649 "syn.y"
+    { lastConstVal=(yyvsp[(1) - (1)].entier); strcpy((yyval.expr_val).type, "INTEGER"); sprintf((yyval.expr_val).name, "%d", (yyvsp[(1) - (1)].entier)); (yyval.expr_val).is_const = 1; ;}
     break;
 
-  case 20:
+  case 19:
 
 /* Line 1455 of yacc.c  */
-#line 244 "syn.y"
+#line 650 "syn.y"
+    { lastConstVal=(yyvsp[(1) - (1)].reel); strcpy((yyval.expr_val).type, "FLOAT"); sprintf((yyval.expr_val).name, "%f", (yyvsp[(1) - (1)].reel)); (yyval.expr_val).is_const = 1; ;}
+    break;
+
+  case 21:
+
+/* Line 1455 of yacc.c  */
+#line 657 "syn.y"
     { nbErrors++; yyerrok; ;}
     break;
 
-  case 28:
+  case 22:
 
 /* Line 1455 of yacc.c  */
-#line 260 "syn.y"
+#line 658 "syn.y"
+    { yyerrok; ;}
+    break;
+
+  case 30:
+
+/* Line 1455 of yacc.c  */
+#line 674 "syn.y"
     {
         if(!type_compatible((yyvsp[(1) - (4)].expr_val).type,(yyvsp[(3) - (4)].expr_val).type))
             err_sem("Incompatibilite de type","Affectation");
@@ -1813,10 +2246,10 @@ yyreduce:
     ;}
     break;
 
-  case 29:
+  case 31:
 
 /* Line 1455 of yacc.c  */
-#line 273 "syn.y"
+#line 687 "syn.y"
     {
         if(!estDeclare((yyvsp[(1) - (1)].str)))
             err_sem("Variable non declaree",(yyvsp[(1) - (1)].str));
@@ -1826,13 +2259,14 @@ yyreduce:
 
         strcpy((yyval.expr_val).type, getTypeEntite((yyvsp[(1) - (1)].str)));
         strcpy((yyval.expr_val).name, (yyvsp[(1) - (1)].str));
+        (yyval.expr_val).is_const = 0;
     ;}
     break;
 
-  case 30:
+  case 32:
 
 /* Line 1455 of yacc.c  */
-#line 285 "syn.y"
+#line 700 "syn.y"
     {
         if(!estDeclare((yyvsp[(1) - (4)].str)))
             err_sem("Tableau non declare",(yyvsp[(1) - (4)].str));
@@ -1845,13 +2279,14 @@ yyreduce:
 
         strcpy((yyval.expr_val).type, getTypeEntite((yyvsp[(1) - (4)].str)));
         sprintf((yyval.expr_val).name, "%s[%s]", (yyvsp[(1) - (4)].str), (yyvsp[(3) - (4)].expr_val).name);
+        (yyval.expr_val).is_const = 0;
     ;}
     break;
 
-  case 31:
+  case 33:
 
 /* Line 1455 of yacc.c  */
-#line 305 "syn.y"
+#line 721 "syn.y"
     {
         if (strcmp((yyvsp[(3) - (4)].expr_val).type, "BOOL") != 0)
             err_sem("Condition invalide", "IF");
@@ -1861,10 +2296,10 @@ yyreduce:
     ;}
     break;
 
-  case 32:
+  case 34:
 
 /* Line 1455 of yacc.c  */
-#line 316 "syn.y"
+#line 732 "syn.y"
     {
         char tmp[20];
         sprintf(tmp, "%d", qc);
@@ -1872,10 +2307,10 @@ yyreduce:
     ;}
     break;
 
-  case 33:
+  case 35:
 
 /* Line 1455 of yacc.c  */
-#line 322 "syn.y"
+#line 738 "syn.y"
     {
         (yyval.entier) = qc;
         quadr("BR", "", "", ""); 
@@ -1885,10 +2320,10 @@ yyreduce:
     ;}
     break;
 
-  case 34:
+  case 36:
 
 /* Line 1455 of yacc.c  */
-#line 330 "syn.y"
+#line 746 "syn.y"
     {
         char tmp[20];
         sprintf(tmp, "%d", qc);
@@ -1896,19 +2331,19 @@ yyreduce:
     ;}
     break;
 
-  case 35:
+  case 37:
 
 /* Line 1455 of yacc.c  */
-#line 341 "syn.y"
+#line 757 "syn.y"
     {
-        (yyval.entier) = qc; /* Sauvegarde l'index de debut de boucle */
+        (yyval.entier) = qc; /* Sauvegarde  de debut de boucle */
     ;}
     break;
 
-  case 36:
+  case 38:
 
 /* Line 1455 of yacc.c  */
-#line 345 "syn.y"
+#line 761 "syn.y"
     {
         if (strcmp((yyvsp[(5) - (6)].expr_val).type, "BOOL") != 0)
         err_sem("Condition invalide", "WHILE");
@@ -1918,10 +2353,10 @@ yyreduce:
     ;}
     break;
 
-  case 37:
+  case 39:
 
 /* Line 1455 of yacc.c  */
-#line 353 "syn.y"
+#line 769 "syn.y"
     {
         char tmp[20];
         sprintf(tmp, "%d", (yyvsp[(2) - (12)].entier));
@@ -1932,10 +2367,10 @@ yyreduce:
     ;}
     break;
 
-  case 38:
+  case 40:
 
 /* Line 1455 of yacc.c  */
-#line 367 "syn.y"
+#line 783 "syn.y"
     {
         if (!estDeclare((yyvsp[(2) - (4)].str)))
             err_sem("Variable non declaree", (yyvsp[(2) - (4)].str));
@@ -1953,10 +2388,10 @@ yyreduce:
     ;}
     break;
 
-  case 39:
+  case 41:
 
 /* Line 1455 of yacc.c  */
-#line 383 "syn.y"
+#line 799 "syn.y"
     {
         /* Condition de continuation (IDF <= EXPRESSION2) */
         char* t = newTemp();
@@ -1966,10 +2401,10 @@ yyreduce:
     ;}
     break;
 
-  case 40:
+  case 42:
 
 /* Line 1455 of yacc.c  */
-#line 391 "syn.y"
+#line 807 "syn.y"
     {
         if(!estDeclare((yyvsp[(2) - (13)].str)))
             err_sem("Variable non declaree",(yyvsp[(2) - (13)].str));
@@ -1991,28 +2426,28 @@ yyreduce:
     ;}
     break;
 
-  case 41:
+  case 43:
 
 /* Line 1455 of yacc.c  */
-#line 416 "syn.y"
+#line 832 "syn.y"
     {
         quadr("IN", "", "", (yyvsp[(3) - (5)].expr_val).name);
     ;}
     break;
 
-  case 45:
+  case 47:
 
 /* Line 1455 of yacc.c  */
-#line 432 "syn.y"
+#line 848 "syn.y"
     {
           quadr("OUT", "MSG", "", (yyvsp[(1) - (1)].str));
       ;}
     break;
 
-  case 46:
+  case 48:
 
 /* Line 1455 of yacc.c  */
-#line 436 "syn.y"
+#line 852 "syn.y"
     {
           if(!estDeclare((yyvsp[(1) - (1)].str))) err_sem("Variable non declaree",(yyvsp[(1) - (1)].str));
           if(estTableau((yyvsp[(1) - (1)].str))) err_sem("Tableau sans indice",(yyvsp[(1) - (1)].str));
@@ -2021,10 +2456,10 @@ yyreduce:
       ;}
     break;
 
-  case 47:
+  case 49:
 
 /* Line 1455 of yacc.c  */
-#line 443 "syn.y"
+#line 859 "syn.y"
     {
           if(!estDeclare((yyvsp[(1) - (4)].str))) err_sem("Tableau non declare",(yyvsp[(1) - (4)].str));
           if(!estTableau((yyvsp[(1) - (4)].str))) err_sem("Pas un tableau",(yyvsp[(1) - (4)].str));
@@ -2036,19 +2471,19 @@ yyreduce:
       ;}
     break;
 
-  case 48:
+  case 50:
 
 /* Line 1455 of yacc.c  */
-#line 453 "syn.y"
+#line 869 "syn.y"
     {
           quadr("OUT", "CONST", "", (yyvsp[(1) - (1)].expr_val).name);
       ;}
     break;
 
-  case 49:
+  case 51:
 
 /* Line 1455 of yacc.c  */
-#line 462 "syn.y"
+#line 878 "syn.y"
     {
         if(!est_num((yyvsp[(1) - (3)].expr_val).type) || !est_num((yyvsp[(3) - (3)].expr_val).type)) err_sem("Addition invalide","");
         strcpy((yyval.expr_val).type, (strcmp((yyvsp[(1) - (3)].expr_val).type,"FLOAT")==0 || strcmp((yyvsp[(3) - (3)].expr_val).type,"FLOAT")==0) ? "FLOAT":"INTEGER");
@@ -2056,13 +2491,14 @@ yyreduce:
         char* t = newTemp();
         quadr("+", (yyvsp[(1) - (3)].expr_val).name, (yyvsp[(3) - (3)].expr_val).name, t);
         strcpy((yyval.expr_val).name, t);
+        (yyval.expr_val).is_const = 0;
     ;}
     break;
 
-  case 50:
+  case 52:
 
 /* Line 1455 of yacc.c  */
-#line 472 "syn.y"
+#line 889 "syn.y"
     {
         if(!est_num((yyvsp[(1) - (3)].expr_val).type) || !est_num((yyvsp[(3) - (3)].expr_val).type)) err_sem("Soustraction invalide","");
         strcpy((yyval.expr_val).type, (strcmp((yyvsp[(1) - (3)].expr_val).type,"FLOAT")==0 || strcmp((yyvsp[(3) - (3)].expr_val).type,"FLOAT")==0) ? "FLOAT":"INTEGER");
@@ -2070,13 +2506,14 @@ yyreduce:
         char* t = newTemp();
         quadr("-", (yyvsp[(1) - (3)].expr_val).name, (yyvsp[(3) - (3)].expr_val).name, t);
         strcpy((yyval.expr_val).name, t);
+        (yyval.expr_val).is_const = 0;
     ;}
     break;
 
-  case 51:
+  case 53:
 
 /* Line 1455 of yacc.c  */
-#line 482 "syn.y"
+#line 900 "syn.y"
     {
         if(!est_num((yyvsp[(1) - (3)].expr_val).type) || !est_num((yyvsp[(3) - (3)].expr_val).type)) err_sem("Multiplication invalide","");
         strcpy((yyval.expr_val).type, (strcmp((yyvsp[(1) - (3)].expr_val).type,"FLOAT")==0 || strcmp((yyvsp[(3) - (3)].expr_val).type,"FLOAT")==0) ? "FLOAT":"INTEGER");
@@ -2084,27 +2521,30 @@ yyreduce:
         char* t = newTemp();
         quadr("*", (yyvsp[(1) - (3)].expr_val).name, (yyvsp[(3) - (3)].expr_val).name, t);
         strcpy((yyval.expr_val).name, t);
+        (yyval.expr_val).is_const = 0;
     ;}
     break;
 
-  case 52:
+  case 54:
 
 /* Line 1455 of yacc.c  */
-#line 492 "syn.y"
+#line 911 "syn.y"
     {
         if(!est_num((yyvsp[(1) - (3)].expr_val).type) || !est_num((yyvsp[(3) - (3)].expr_val).type)) err_sem("Division invalide","");
+        if((yyvsp[(3) - (3)].expr_val).is_const && atof((yyvsp[(3) - (3)].expr_val).name) == 0.0) err_sem("Division par zero","");
         strcpy((yyval.expr_val).type, "FLOAT");
         
         char* t = newTemp();
         quadr("/", (yyvsp[(1) - (3)].expr_val).name, (yyvsp[(3) - (3)].expr_val).name, t);
         strcpy((yyval.expr_val).name, t);
+        (yyval.expr_val).is_const = 0;
     ;}
     break;
 
-  case 53:
+  case 55:
 
 /* Line 1455 of yacc.c  */
-#line 502 "syn.y"
+#line 923 "syn.y"
     {
         if(!est_num((yyvsp[(1) - (3)].expr_val).type) || !est_num((yyvsp[(3) - (3)].expr_val).type)) err_sem("Comparaison invalide","");
         strcpy((yyval.expr_val).type, "BOOL");
@@ -2112,13 +2552,14 @@ yyreduce:
         char* t = newTemp();
         quadr(">", (yyvsp[(1) - (3)].expr_val).name, (yyvsp[(3) - (3)].expr_val).name, t);
         strcpy((yyval.expr_val).name, t);
+        (yyval.expr_val).is_const = 0;
     ;}
     break;
 
-  case 54:
+  case 56:
 
 /* Line 1455 of yacc.c  */
-#line 512 "syn.y"
+#line 934 "syn.y"
     {
         if(!est_num((yyvsp[(1) - (3)].expr_val).type) || !est_num((yyvsp[(3) - (3)].expr_val).type)) err_sem("Comparaison invalide","");
         strcpy((yyval.expr_val).type, "BOOL");
@@ -2126,13 +2567,14 @@ yyreduce:
         char* t = newTemp();
         quadr(">=", (yyvsp[(1) - (3)].expr_val).name, (yyvsp[(3) - (3)].expr_val).name, t);
         strcpy((yyval.expr_val).name, t);
+        (yyval.expr_val).is_const = 0;
     ;}
     break;
 
-  case 55:
+  case 57:
 
 /* Line 1455 of yacc.c  */
-#line 522 "syn.y"
+#line 945 "syn.y"
     {
         if(!est_num((yyvsp[(1) - (3)].expr_val).type) || !est_num((yyvsp[(3) - (3)].expr_val).type)) err_sem("Comparaison invalide","");
         strcpy((yyval.expr_val).type, "BOOL");
@@ -2140,13 +2582,14 @@ yyreduce:
         char* t = newTemp();
         quadr("<", (yyvsp[(1) - (3)].expr_val).name, (yyvsp[(3) - (3)].expr_val).name, t);
         strcpy((yyval.expr_val).name, t);
+        (yyval.expr_val).is_const = 0;
     ;}
     break;
 
-  case 56:
+  case 58:
 
 /* Line 1455 of yacc.c  */
-#line 532 "syn.y"
+#line 956 "syn.y"
     {
         if(!est_num((yyvsp[(1) - (3)].expr_val).type) || !est_num((yyvsp[(3) - (3)].expr_val).type)) err_sem("Comparaison invalide","");
         strcpy((yyval.expr_val).type, "BOOL");
@@ -2154,13 +2597,14 @@ yyreduce:
         char* t = newTemp();
         quadr("<=", (yyvsp[(1) - (3)].expr_val).name, (yyvsp[(3) - (3)].expr_val).name, t);
         strcpy((yyval.expr_val).name, t);
+        (yyval.expr_val).is_const = 0;
     ;}
     break;
 
-  case 57:
+  case 59:
 
 /* Line 1455 of yacc.c  */
-#line 542 "syn.y"
+#line 967 "syn.y"
     {
         if(!est_num((yyvsp[(1) - (3)].expr_val).type) || !est_num((yyvsp[(3) - (3)].expr_val).type)) err_sem("Comparaison invalide","");
         strcpy((yyval.expr_val).type, "BOOL");
@@ -2168,13 +2612,14 @@ yyreduce:
         char* t = newTemp();
         quadr("==", (yyvsp[(1) - (3)].expr_val).name, (yyvsp[(3) - (3)].expr_val).name, t);
         strcpy((yyval.expr_val).name, t);
+        (yyval.expr_val).is_const = 0;
     ;}
     break;
 
-  case 58:
+  case 60:
 
 /* Line 1455 of yacc.c  */
-#line 552 "syn.y"
+#line 978 "syn.y"
     {
         if(!est_num((yyvsp[(1) - (3)].expr_val).type) || !est_num((yyvsp[(3) - (3)].expr_val).type)) err_sem("Comparaison invalide","");
         strcpy((yyval.expr_val).type, "BOOL");
@@ -2182,13 +2627,14 @@ yyreduce:
         char* t = newTemp();
         quadr("!=", (yyvsp[(1) - (3)].expr_val).name, (yyvsp[(3) - (3)].expr_val).name, t);
         strcpy((yyval.expr_val).name, t);
+        (yyval.expr_val).is_const = 0;
     ;}
     break;
 
-  case 59:
+  case 61:
 
 /* Line 1455 of yacc.c  */
-#line 562 "syn.y"
+#line 989 "syn.y"
     {
       if(strcmp((yyvsp[(1) - (3)].expr_val).type,"BOOL")!=0 || strcmp((yyvsp[(3) - (3)].expr_val).type,"BOOL")!=0) err_sem("AND invalide","");
       strcpy((yyval.expr_val).type, "BOOL");
@@ -2196,13 +2642,14 @@ yyreduce:
       char* t = newTemp();
       quadr("AND", (yyvsp[(1) - (3)].expr_val).name, (yyvsp[(3) - (3)].expr_val).name, t);
       strcpy((yyval.expr_val).name, t);
+      (yyval.expr_val).is_const = 0;
     ;}
     break;
 
-  case 60:
+  case 62:
 
 /* Line 1455 of yacc.c  */
-#line 572 "syn.y"
+#line 1000 "syn.y"
     {
       if(strcmp((yyvsp[(1) - (3)].expr_val).type,"BOOL")!=0 || strcmp((yyvsp[(3) - (3)].expr_val).type,"BOOL")!=0) err_sem("OR invalide","");
       strcpy((yyval.expr_val).type, "BOOL");
@@ -2210,13 +2657,14 @@ yyreduce:
       char* t = newTemp();
       quadr("OR", (yyvsp[(1) - (3)].expr_val).name, (yyvsp[(3) - (3)].expr_val).name, t);
       strcpy((yyval.expr_val).name, t);
+      (yyval.expr_val).is_const = 0;
     ;}
     break;
 
-  case 61:
+  case 63:
 
 /* Line 1455 of yacc.c  */
-#line 582 "syn.y"
+#line 1011 "syn.y"
     {
       if(strcmp((yyvsp[(2) - (2)].expr_val).type,"BOOL")!=0) err_sem("NON invalide","");
       strcpy((yyval.expr_val).type, "BOOL");
@@ -2224,26 +2672,28 @@ yyreduce:
       char* t = newTemp();
       quadr("NOT", (yyvsp[(2) - (2)].expr_val).name, "", t);
       strcpy((yyval.expr_val).name, t);
+      (yyval.expr_val).is_const = 0;
     ;}
     break;
 
-  case 62:
+  case 64:
 
 /* Line 1455 of yacc.c  */
-#line 592 "syn.y"
+#line 1022 "syn.y"
     {
         if(!estDeclare((yyvsp[(1) - (1)].str))) err_sem("Variable non declaree",(yyvsp[(1) - (1)].str));
         if(estTableau((yyvsp[(1) - (1)].str))) err_sem("Tableau sans indice",(yyvsp[(1) - (1)].str));
 
         strcpy((yyval.expr_val).type, getTypeEntite((yyvsp[(1) - (1)].str)));
         strcpy((yyval.expr_val).name, (yyvsp[(1) - (1)].str));
+        (yyval.expr_val).is_const = 0;
     ;}
     break;
 
-  case 63:
+  case 65:
 
 /* Line 1455 of yacc.c  */
-#line 601 "syn.y"
+#line 1032 "syn.y"
     {
         if(!estDeclare((yyvsp[(1) - (4)].str))) err_sem("Tableau non declare",(yyvsp[(1) - (4)].str));
         if(!estTableau((yyvsp[(1) - (4)].str))) err_sem("Pas un tableau",(yyvsp[(1) - (4)].str));
@@ -2251,27 +2701,28 @@ yyreduce:
 
         strcpy((yyval.expr_val).type, getTypeEntite((yyvsp[(1) - (4)].str)));
         sprintf((yyval.expr_val).name, "%s[%s]", (yyvsp[(1) - (4)].str), (yyvsp[(3) - (4)].expr_val).name);
+        (yyval.expr_val).is_const = 0;
     ;}
     break;
 
-  case 64:
+  case 66:
 
 /* Line 1455 of yacc.c  */
-#line 611 "syn.y"
+#line 1043 "syn.y"
     { (yyval.expr_val) = (yyvsp[(1) - (1)].expr_val); ;}
     break;
 
-  case 65:
+  case 67:
 
 /* Line 1455 of yacc.c  */
-#line 614 "syn.y"
+#line 1046 "syn.y"
     { (yyval.expr_val) = (yyvsp[(2) - (3)].expr_val); ;}
     break;
 
 
 
 /* Line 1455 of yacc.c  */
-#line 2275 "syn.tab.c"
+#line 2726 "syn.tab.c"
       default: break;
     }
   YY_SYMBOL_PRINT ("-> $$ =", yyr1[yyn], &yyval, &yyloc);
@@ -2483,7 +2934,7 @@ yyreturn:
 
 
 /* Line 1675 of yacc.c  */
-#line 617 "syn.y"
+#line 1049 "syn.y"
 
 
 int main()
@@ -2492,7 +2943,13 @@ int main()
 
     if (nbErrors == 0) {
         afficher();
-        afficher_q();
+        afficher_q_state("AVANT OPTIMISATION :");
+        optimize_quads();
+        afficher_q_state("APRES OPTIMISATION :");
+        
+        printf("\n\t  GENERATION DU CODE ASSEMBLEUR 8086 \n");
+        generate_assembly("output.asm");
+        
         printf("Programme  correct\n");
     } else {
         printf("Compilation terminee avec %d erreur(s)\n", nbErrors);
